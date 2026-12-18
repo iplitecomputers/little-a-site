@@ -72,7 +72,7 @@ function makeCode(guestName) {
 
 function indexUrl() {
     // index.html sits next to admin.html (Live Server + GitHub Pages)
-    return new URL("invite.html", window.location.href);
+    return new URL("invites.html", window.location.href); // generated links land on the landing page first
 }
 
 function showStatus(text) {
@@ -83,7 +83,7 @@ function showStatus(text) {
 
 // ---------- old long link (fallback only) ----------
 function buildLongUrl() {
-    const url = indexUrl();
+    const url = new URL("invite.html", window.location.href);
     Object.keys(PARAM_NAMES).forEach(function (id) {
         const value = getValue(id);
         if (value !== "") url.searchParams.set(PARAM_NAMES[id], value);
@@ -112,7 +112,7 @@ async function saveInvite(data) {
 
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: Object.assign({"Content-Type":"application/json"}, window.LI_AUTH&&LI_AUTH.current()?{Authorization:"Bearer "+LI_AUTH.current().idToken}:{}),
             body: JSON.stringify(toFields(data))
         });
 
@@ -129,6 +129,7 @@ async function saveInvite(data) {
 // ---------- form ----------
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if(!window.LI_AUTH||!LI_AUTH.current()){alert("Please sign up or log in first to create an invitation.");document.getElementById("authCard").scrollIntoView({behavior:"smooth"});return;}
 
     const phoneField = document.getElementById("phone");
     const phoneDigits = getValue("phone");
@@ -151,7 +152,9 @@ form.addEventListener("submit", async function (event) {
             map:       getValue("map"),
             phone:     phoneDigits,
             design:    (document.getElementById("design")||{}).value||"unisex",
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            ownerUid: (window.LI_AUTH&&LI_AUTH.current()||{}).uid||"",
+            ownerEmail: (window.LI_AUTH&&LI_AUTH.current()||{}).email||""
         };
 
         submitButton.disabled = true;
@@ -214,3 +217,33 @@ document.getElementById("phone").addEventListener("input", function (e) {
 });
 
 urlInput.addEventListener("focus", function () { urlInput.select(); });
+
+// ---------- auth gate + design preselect ----------
+(function(){
+  const q=new URLSearchParams(location.search), d=q.get("design");
+  const sel=document.getElementById("design");
+  if(sel&&["boy","girl","unisex"].includes(d)) sel.value=d;
+  const card=document.getElementById("createCard"), formEl=document.getElementById("authForm"),
+        msg=document.getElementById("authMsg"), user=document.getElementById("authUser");
+  function render(){
+    const me=window.LI_AUTH&&LI_AUTH.current();
+    if(card) card.style.opacity=me?"1":".45";
+    if(form) form.querySelectorAll("input,select,textarea,button").forEach(el=>el.disabled=!me);
+    if(formEl) formEl.classList.toggle("hidden",!!me);
+    if(user){user.classList.toggle("hidden",!me);
+      if(me){user.textContent="Logged in as "+me.email+"  ";
+        const b=document.createElement("button");b.type="button";b.className="button button-outline";b.textContent="Log out";
+        b.onclick=()=>{LI_AUTH.logout();render()};user.appendChild(b);}}
+  }
+  let mode="login";
+  if(formEl){
+    formEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>mode=b.dataset.mode));
+    formEl.addEventListener("submit",async e=>{e.preventDefault();
+      msg.textContent=mode==="signup"?"Creating your account…":"Logging in…";
+      try{const em=document.getElementById("authEmail").value.trim(),pw=document.getElementById("authPassword").value;
+        await (mode==="signup"?LI_AUTH.signup(em,pw):LI_AUTH.login(em,pw));
+        msg.textContent="Welcome! You can now create your invitation.";render();
+      }catch(err){msg.textContent=err.message}});
+  }
+  render();
+})();

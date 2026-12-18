@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Invites | Free E-Invitations by Little A's Creation</title>
+<meta name="description" content="Create a free elegant e-invitation — boy, girl, or unisex design. Sign up, add your event details, share one link, guests RSVP in a tap.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,sans-serif;color:#3d2430;background:linear-gradient(160deg,#fff7ee,#ffeef5)}
+.wrap{max-width:980px;margin:auto;padding:36px 20px 60px;text-align:center}
+h1{font-family:"Playfair Display",serif;font-size:clamp(2.2rem,6vw,3.6rem);color:#5b2144;margin:.2em 0}
+.script{color:#b03a6b;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.lead{max-width:620px;margin:0 auto 28px;line-height:1.6}
+.designs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:26px 0}
+.card{background:#fff;border-radius:24px;padding:28px 20px;box-shadow:0 14px 36px rgba(91,33,68,.14);text-decoration:none;color:inherit;border:3px solid transparent}
+.card:hover{border-color:#e8a2bf}.card h2{font-family:"Playfair Display",serif;margin:.3em 0}
+.boy{background:linear-gradient(160deg,#eef3f9,#fff8e6)}.boy h2{color:#1e3a5f}
+.girl{background:linear-gradient(160deg,#fff0f5,#fff)}.girl h2{color:#9d2c5a}
+.unisex{background:linear-gradient(160deg,#f7f3e8,#eef3ee)}.unisex h2{color:#5a6b57}
+.btn{display:inline-block;background:#9d2c5a;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:800;cursor:pointer;text-decoration:none;font-size:1rem}
+.btn.ghost{background:#fff;color:#9d2c5a;border:2px solid #e8a2bf}
+.auth{background:#fff;border-radius:24px;box-shadow:0 14px 36px rgba(91,33,68,.14);max-width:440px;margin:28px auto;padding:28px;text-align:left}
+.auth h2{font-family:"Playfair Display",serif;color:#5b2144;margin-top:0;text-align:center}
+.auth label{display:block;font-weight:700;margin:12px 0}.auth input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-top:6px;font:inherit}
+.auth .row{display:flex;gap:10px}.auth .row .btn{flex:1}
+#authMsg{min-height:1.4em;text-align:center;font-weight:700;color:#9d2c5a}
+.hidden{display:none!important}.guest{padding-top:12vh}
+footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
+</style></head><body><main class="wrap">
+<!-- Guest landing: generated invite links land here first -->
+<section id="guestView" class="guest hidden">
+  <p class="script">Little Invites</p><h1>You're invited!</h1>
+  <p class="lead">Someone special made this invitation for you with Little A's Creation. Tap below to open it and RSVP.</p>
+  <a class="btn" id="openInvite" href="invite.html">Open your invitation →</a>
+  <footer>Want your own free e-invitation? <a href="invites.html">Create one here</a></footer>
+</section>
+<!-- Creator landing -->
+<section id="creatorView" class="hidden">
+  <p class="script">Little Invites by Little A's Creation</p>
+  <h1>Free elegant e-invitations</h1>
+  <p class="lead">Pick a design, sign up or log in, add your event details, and share one link with your guests. They open it on any phone and RSVP in a tap — no printing, no postage.</p>
+  <div class="designs">
+    <a class="card boy" href="admin.html?design=boy"><div>♛</div><h2>Elegant Boy</h2><p>Navy &amp; gold, classic and refined.</p><strong>Use this design →</strong></a>
+    <a class="card girl" href="admin.html?design=girl"><div>✿</div><h2>Elegant Girl</h2><p>Blush &amp; rose, soft and sweet.</p><strong>Use this design →</strong></a>
+    <a class="card unisex" href="admin.html?design=unisex"><div>♡</div><h2>Elegant Unisex</h2><p>Cream &amp; sage, for any celebration.</p><strong>Use this design →</strong></a>
+  </div>
+  <div class="auth" id="authBox">
+    <h2>Sign up or log in</h2>
+    <p style="text-align:center">An account keeps your invitations yours and stops misuse of the free invite maker.</p>
+    <form id="authForm">
+      <label>Email<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <div class="row"><button class="btn" type="submit" data-mode="login">Log in</button><button class="btn ghost" type="submit" data-mode="signup">Sign up free</button></div>
+      <p id="authMsg" role="status"></p>
+    </form>
+  </div>
+  <p id="loggedIn" class="hidden"></p>
+  <footer><a href="index.html">← Back to Little A's Creation souvenirs</a></footer>
+</section>
+</main>
+<script src="js/firebase-config.js"></script><script src="js/auth.js"></script>
+<script>
+const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex"].includes(q.get("design"))?q.get("design"):"unisex";
+if(code){
+  document.getElementById("guestView").classList.remove("hidden");
+  document.getElementById("openInvite").href="invite.html?i="+encodeURIComponent(code)+"&design="+design;
+}else{
+  document.getElementById("creatorView").classList.remove("hidden");
+  const me=window.LI_AUTH&&LI_AUTH.current();
+  if(me){
+    document.getElementById("authBox").classList.add("hidden");
+    const p=document.getElementById("loggedIn");p.classList.remove("hidden");
+    p.innerHTML="Logged in as <strong></strong> · <a class='btn' href='admin.html?design="+design+"'>Create my invitation →</a> ";
+    p.querySelector("strong").textContent=me.email;
+    const out=document.createElement("button");out.className="btn ghost";out.textContent="Log out";
+    out.onclick=()=>{LI_AUTH.logout();location.reload()};p.appendChild(out);
+  }
+  let mode="login";
+  document.querySelectorAll("#authForm button").forEach(b=>b.addEventListener("click",()=>mode=b.dataset.mode));
+  document.getElementById("authForm").addEventListener("submit",async e=>{
+    e.preventDefault();const msg=document.getElementById("authMsg");msg.textContent=mode==="signup"?"Creating your account…":"Logging in…";
+    try{
+      const email=document.getElementById("authEmail").value.trim(),pw=document.getElementById("authPassword").value;
+      await (mode==="signup"?LI_AUTH.signup(email,pw):LI_AUTH.login(email,pw));
+      location.href="admin.html?design="+design;
+    }catch(err){msg.textContent=err.message}
+  });
+}
+</script></body></html>
