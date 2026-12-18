@@ -72,7 +72,7 @@ function makeCode(guestName) {
 
 function indexUrl() {
     // index.html sits next to admin.html (Live Server + GitHub Pages)
-    return new URL("index.html", window.location.href);
+    return new URL("invite.html", window.location.href);
 }
 
 function showStatus(text) {
@@ -150,6 +150,7 @@ form.addEventListener("submit", async function (event) {
             message:   getValue("message"),
             map:       getValue("map"),
             phone:     phoneDigits,
+            design:    (document.getElementById("design")||{}).value||"unisex",
             createdAt: new Date().toISOString()
         };
 
@@ -160,7 +161,7 @@ form.addEventListener("submit", async function (event) {
         try {
             const code = await saveInvite(data);
             const url = indexUrl();
-            url.searchParams.set("i", code);
+            url.searchParams.set("i", code); url.searchParams.set("design",(document.getElementById("design")||{}).value||"unisex");
             finalUrl = url.toString();
             noteText.textContent =
                 "Short link ready. Send it to your guest; the details are stored safely online.";
