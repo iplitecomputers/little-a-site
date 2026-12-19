@@ -290,6 +290,12 @@ async function saveInvite(data) {
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if(!window.LI_AUTH||!LI_AUTH.current()){alert("Please sign up or log in first to create an invitation.");document.getElementById("authCard").scrollIntoView({behavior:"smooth"});return;}
+    // Premium lock re-check at generate time (not just disabled options):
+    const chosenDesign=(document.getElementById("design")||{}).value||"";
+    if(window.LI_TEMPLATES&&LI_TEMPLATES.byId(chosenDesign)&&!LI_TEMPLATES.unlocked().includes(chosenDesign)){
+        alert("🔒 This premium template is locked. Unlock it via GCash (₱"+LI_TEMPLATES.PRICE+") in Premium templates first, then generate your link.");
+        return;
+    }
 
     const phoneDigits = getValue("phone");
     if (!phoneDigits) {

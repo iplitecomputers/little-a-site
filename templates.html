@@ -28,7 +28,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 .panel{background:#fff;border-radius:20px;padding:22px;margin:22px 0;box-shadow:0 6px 20px #0001}.hidden{display:none}img.qr{width:min(340px,90vw);border-radius:16px;display:block;margin:auto}
 .msg{font-weight:800}.small{font-size:.9rem;color:#666}</style></head><body><main>
 <div class="hero"><div class="crown">👑</div><h1>Premium Invitation Templates</h1>
-<p>20 exclusive designs with original artwork. Tap <strong>Preview</strong> to see the actual sample invitation card. Premium templates are <strong>₱299 each</strong> via GCash — we confirm and unlock it for your account. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
+<p>20 exclusive designs with original artwork. Tap <strong>Preview full card</strong> to open the complete sample invitation — envelope, all sections, countdown and RSVP — with sample details only. Unlock to use your own details and get your shareable link. Premium templates are <strong>₱299 each</strong> via GCash — we confirm and unlock it for your account. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
 <p><a href="invites.html">← Free designs</a> · <span id="who"></span></p></div>
 <div id="authBox" class="panel"><h2>Log in first</h2><p class="small">Your unlock is saved to your account.</p>
 <label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
@@ -58,15 +58,6 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 
 <section class="panel"><h2>My requests</h2><button id="refreshBtn">Refresh status</button><div id="mine"></div></section>
 </main>
-<div class="modal" id="pvModal" role="dialog" aria-modal="true" aria-label="Template preview"><div class="sheet">
-<button class="close" id="pvClose" aria-label="Close preview">✕</button><span class="pv-badge">👑 PREMIUM PREVIEW</span>
-<img class="pv-art" id="pvArt" alt="Premium template artwork preview">
-<div class="pv-body"><div class="pv-kicker" id="pvKicker"></div><div class="pv-name" id="pvName">Sofia Marie</div>
-<p id="pvOccasion" style="font-weight:800;margin:0"></p>
-<div class="pv-meta"><div>📅<br><strong id="pvDate"></strong></div><div>📍<br><strong id="pvVenue"></strong></div></div>
-<p>Join us for food, games, photos and sweet memories. Please reply to the host on Messenger to RSVP. 💌</p>
-<p class="pv-note">Preview only — unlock this design to add your celebrant photo, details &amp; shareable link.</p>
-<button id="pvUnlock">Unlock via GCash — ₱299</button></div></div></div>
 <script src="js/firebase-config.js"></script><script src="js/auth.js"></script><script src="js/templates.js"></script>
 <script>
 const $=id=>document.getElementById(id);let selected=null,proofData='',customProofData='';
@@ -81,22 +72,9 @@ function render(){
  const un=LI_TEMPLATES.unlocked();
  document.querySelectorAll('.grid').forEach(g=>{g.innerHTML=LI_TEMPLATES.list.filter(t=>t.cat===g.dataset.cat).map(t=>{
   const open=un.includes(t.id);
-  return `<div class="card" style="background:linear-gradient(150deg,${t.main},${t.dark})"><span class="lock">${open?'🔓 Unlocked':'🔒 ₱'+LI_TEMPLATES.PRICE}</span><img class="art" loading="lazy" src="assets/premium/${t.id}.svg" alt="${t.name} original premium artwork"><div class="body"><h3>${t.icon} ${t.name}</h3><p>${t.desc}</p><div class="row"><button class="btn-ghost" onclick="previewTpl('${t.id}')">👁 Preview card</button>${open?`<a class="btn" href="admin.html?design=${t.id}">Use this design →</a>`:`<button onclick="pick('${t.id}')">Unlock via GCash</button>`}</div></div></div>`}).join('')});
+  return `<div class="card" style="background:linear-gradient(150deg,${t.main},${t.dark})"><span class="lock">${open?'🔓 Unlocked':'🔒 ₱'+LI_TEMPLATES.PRICE}</span><img class="art" loading="lazy" src="assets/premium/${t.id}.svg" alt="${t.name} original premium artwork"><div class="body"><h3>${t.icon} ${t.name}</h3><p>${t.desc}</p><div class="row"><a class="btn btn-ghost" href="invite.html?premium=${t.id}&preview=sample">👁 Preview full card</a>${open?`<a class="btn" href="admin.html?design=${t.id}">Use this design →</a>`:`<button onclick="pick('${t.id}')">Unlock via GCash</button>`}</div></div></div>`}).join('')});
  const a=LI_AUTH.current();$('who').textContent=a?('Logged in as '+a.email):'Not logged in';$('authBox').classList.toggle('hidden',!!a);
 }
-const SAMPLE={boy:['Marco Luis','7th Birthday Party','Sat · Dec 20, 2026 · 2:00 PM','Jollibee Party Hall, Iloilo City'],
-girl:['Sofia Marie','7th Birthday Party','Sat · Dec 20, 2026 · 2:00 PM','Casa Garden Venue, Iloilo City'],
-unisex:['Alex & Sam','1st Birthday & Christening','Sun · Dec 21, 2026 · 10:00 AM','Hibao-an Sur, Mandurriao, Iloilo'],
-gold:['Miguel & Ana','Wedding Celebration','Sat · Jan 10, 2027 · 3:00 PM','St. Anne Parish & Grand Hotel, Iloilo']};
-let pvId=null;
-window.previewTpl=id=>{const t=LI_TEMPLATES.byId(id);if(!t)return;pvId=id;const sm=SAMPLE[t.cat]||SAMPLE.unisex;
- $('pvArt').src='assets/premium/'+t.id+'.svg';$('pvKicker').textContent=t.kicker;$('pvKicker').style.color=t.main;
- $('pvName').textContent=sm[0];$('pvOccasion').textContent=t.name+' · '+sm[1];$('pvDate').textContent=sm[2];$('pvVenue').textContent=sm[3];
- $('pvUnlock').textContent=LI_TEMPLATES.unlocked().includes(id)?'Use this design →':'Unlock via GCash — ₱'+LI_TEMPLATES.PRICE;
- $('pvModal').classList.add('open')};
-$('pvClose').onclick=()=>$('pvModal').classList.remove('open');
-$('pvModal').addEventListener('click',e=>{if(e.target.id==='pvModal')$('pvModal').classList.remove('open')});
-$('pvUnlock').onclick=()=>{$('pvModal').classList.remove('open');if(LI_TEMPLATES.unlocked().includes(pvId))location.href='admin.html?design='+pvId;else pick(pvId)};
 window.pick=id=>{selected=LI_TEMPLATES.byId(id);$('payPanel').classList.remove('hidden');
  $('payTitle').textContent='Unlock: '+selected.name;$('payAmount').textContent='₱'+LI_TEMPLATES.PRICE;
  $('qrImg').src=LI_TEMPLATES.GCASH_QR;$('gcashInfo').textContent=LI_TEMPLATES.GCASH_NAME+' · '+LI_TEMPLATES.GCASH_NUMBER;

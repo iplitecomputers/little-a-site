@@ -104,9 +104,20 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
 .picker button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-weight:800;cursor:pointer}
 .picker button.on{background:var(--main);color:#fff}
 .hidden{display:none!important}
+/* premium sample preview */
+#previewBanner{position:fixed;top:0;left:0;right:0;z-index:80;background:linear-gradient(92deg,#17102b,#3a2566);color:#ffe9a8;text-align:center;font-weight:900;padding:10px 14px;font-size:.92rem;box-shadow:0 6px 20px #0006}
+#previewBanner a{color:#fff;background:linear-gradient(92deg,#8a6508,#d4af37);border-radius:99px;padding:4px 14px;margin-left:8px;text-decoration:none;white-space:nowrap}
+#watermark{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#watermark span{position:absolute;font-weight:900;letter-spacing:.2em;color:#00000012;font-size:clamp(1.6rem,6vw,2.6rem);transform:rotate(-24deg);white-space:nowrap}
+body.preview-sample #gate{padding-top:64px}
+body.preview-sample main{padding-top:44px}
+.photo.art{aspect-ratio:16/10;object-fit:cover;border-radius:22px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style></head>
 <body class="locked">
+<div id="previewBanner" class="hidden">👑 PREVIEW ONLY — sample details. Unlock to use your own details.<a href="templates.html">Unlock ₱299 →</a></div>
+<div id="watermark" class="hidden" aria-hidden="true"></div>
 <div class="picker" id="picker" style="display:none"></div>
 <button id="musicBtn" class="hidden" aria-label="Toggle music">♪</button>
 
@@ -171,8 +182,21 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
 <script src="js/firebase-config.js"></script><script src="js/templates.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
+/* Premium sample preview: invite.html?premium=<templateId>&preview=sample
+   Full invitation rendering with SAMPLE data only — no input, no link. */
+const premiumPreview=(q.get('preview')==='sample'&&window.LI_TEMPLATES&&LI_TEMPLATES.byId(q.get('premium')||q.get('design')||''))||null;
 let design=q.get('design')||'boy';let premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(design))||null;
-if(premium)design=premium.cat; if(!['boy','girl','unisex','gold'].includes(design))design='boy';
+if(premiumPreview){premium=premiumPreview;design=premium.cat;}
+else if(premium){
+ /* Anti-bypass: a premium design in a hand-typed long link with personal
+    details is NOT a paid invite — downgrade to the free category design.
+    Real premium invites come from the stored short link (?i=code, design
+    read from Firestore after admin unlock check) or host local preview. */
+ const personal=['guest','celebrant','title','subtitle','message','dateISO','ceremonyVenue','messenger','phone'].some(k=>q.get(k));
+ if(personal&&q.get('preview')!=='local'&&!q.get('i')){design=premium.cat;premium=null;}
+ else design=premium.cat;
+}
+if(!['boy','girl','unisex','gold'].includes(design))design='boy';
 const SAMPLES={
  boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES',see:'See you at the finish line!'},
  girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS',see:'See you among the blooms!'},
@@ -201,6 +225,28 @@ if(q.get('occasion')&&OCC[q.get('occasion')]){const o=OCC[q.get('occasion')];D.o
  if(!o.reception){D.receptionVenue='';D.receptionTime=''}
  if(!o.godparents){D.ninong='';D.ninang=''}
  if(!o.sampleGifts)D.gifts='';}
+/* Any premium rendering that is not a stored invite (?i=code) or the host's
+   own local draft preview is a locked SAMPLE preview. */
+const isSamplePreview=!!premium&&!q.get('i')&&q.get('preview')!=='local';
+if(isSamplePreview){
+ const names={boy:'Marco Luis',girl:'Sofia Marie',unisex:'Alex & Sam',gold:'Miguel & Ana'};
+ const occ=design==='gold'?'wedding':'christening';
+ D={...D,guest:'Sample Guest',celebrant:names[design],occasion:occ,
+  subtitle:design==='gold'?'Wedding Celebration':'1st Birthday & Christening',
+  message:'This is a sample preview so you can see everything inside the card. Unlock this premium design to add your own celebrant, photo, date and venue.',
+  ceremonyVenue:design==='gold'?'St. Anne Parish Church, Molo, Iloilo City':'St. Anne Parish Church, Molo, Iloilo City',
+  ceremonyTime:design==='gold'?'At 3:00 in the afternoon':'At 9:00 in the morning',
+  receptionVenue:design==='gold'?'Grand Hotel Ballroom, Iloilo City':'Casa Garden Venue, Iloilo City',
+  receptionTime:design==='gold'?'At 5:00 in the afternoon':'At 11:00 in the morning',
+  dateISO:new Date(Date.now()+20*864e5).toISOString(),map:'',music:'',messenger:'',phone:'',
+  photo:'assets/premium/'+premium.id+'.svg',
+  ninong:occ==='christening'?'Ninong Sample One\nNinong Sample Two':'',
+  ninang:occ==='christening'?'Ninang Sample One\nNinang Sample Two':''};
+ document.body.classList.add('preview-sample');
+ document.getElementById('previewBanner').classList.remove('hidden');
+ const wm=document.getElementById('watermark');wm.classList.remove('hidden');
+ wm.innerHTML=Array.from({length:8},(_,i)=>`<span style="left:${(i%2)*46-6}%;top:${i*14+4}%">SAMPLE PREVIEW</span>`).join('');
+}
 function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[design];
  if(premium){const r=document.body.style;r.setProperty('--main',premium.main);r.setProperty('--dark',premium.dark);
   r.setProperty('--accent',premium.accent);r.setProperty('--soft',premium.soft);
@@ -215,7 +261,7 @@ function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[desig
 const picker=document.getElementById('picker');
 /* Design picker is for host preview only (invite.html?design=... sample).
    Generated invitee links (?i=code or personal long-link params) never show it. */
-const isGeneratedLink=q.has('i')||q.has('guest')||q.has('celebrant')||q.has('title')||q.get('preview')==='local';
+const isGeneratedLink=q.has('i')||q.has('guest')||q.has('celebrant')||q.has('title')||q.get('preview')==='local'||isSamplePreview;
 if(!isGeneratedLink)picker.style.display='';
 picker.innerHTML=['boy','girl','unisex','gold'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
 picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
@@ -264,10 +310,10 @@ function render(){
  const map=document.getElementById('mapLink');
  if(D.map&&/^https?:\/\//.test(D.map)){map.href=D.map;map.classList.remove('hidden')}else map.classList.add('hidden');
  const photoSrc=String(D.photo||'').trim();
- const hasPhoto=/^(https?:\/\/|data:image\/[a-z0-9.+-]+;base64,)/i.test(photoSrc);
+ const hasPhoto=/^(https?:\/\/|data:image\/[a-z0-9.+-]+;base64,|assets\/premium\/[a-z0-9-]+\.svg$)/i.test(photoSrc);
  ['photoWrap','photoWrap2'].forEach(id=>{const w=document.getElementById(id);w.innerHTML='';
   if(!hasPhoto){w.style.display='none';return} w.style.display='';
-  const img=document.createElement('img');img.className='photo';img.alt='Celebrant photo';
+  const img=document.createElement('img');img.className='photo'+(isSamplePreview?' art':'');img.alt=isSamplePreview?'Premium template artwork (sample)':'Celebrant photo';
   img.onerror=()=>{w.innerHTML='';w.style.display='none'};img.src=photoSrc;w.appendChild(img)});
  target=D.dateISO?new Date(D.dateISO):new Date(Date.now()+20*864e5);
  if(isNaN(target))target=new Date(Date.now()+20*864e5);
@@ -278,15 +324,16 @@ function render(){
 setInterval(()=>{if(!target)return;let ms=Math.max(0,target-Date.now());
  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
  cD.textContent=d;cH.textContent=String(h).padStart(2,'0');cM.textContent=String(m).padStart(2,'0');cS.textContent=String(sec).padStart(2,'0')},1000);
-/* data: URL params (long link) then Firestore short link */
-['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang','occasion'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
+/* data: URL params (long link) then Firestore short link.
+   Sample preview ignores ALL personal params — sample data only. */
+if(!isSamplePreview)['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang','occasion'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
 if(q.get('preview')==='local'){try{const draft=JSON.parse(localStorage.getItem('li_preview_draft')||'{}');
  Object.keys(draft).forEach(k=>{if(draft[k]!==undefined&&draft[k]!=='')D[k]=draft[k]});
  if(draft.design){premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(draft.design))||null;design=premium?premium.cat:(['boy','girl','unisex','gold'].includes(draft.design)?draft.design:design);}
 }catch(e){}}
 applyDesign();render();
 const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-if(code&&window.LI_FIREBASE){
+if(code&&!isSamplePreview&&window.LI_FIREBASE){
  fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
  .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
   Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
@@ -329,6 +376,13 @@ function normalizeMessenger(raw){let v=String(raw||'').trim();if(!v)return '';
  if(m)v=m[1]; else if(/^[A-Za-z0-9.]+$/.test(v))v=v; else return '';
  if(['profile.php','pages','groups','events','share'].includes(v.toLowerCase()))return '';
  return 'https://m.me/'+v}
-document.getElementById('rsvpYes').onclick=()=>rsvp(true);
-document.getElementById('rsvpNo').onclick=()=>rsvp(false);
+if(isSamplePreview){
+ ['rsvpYes','rsvpNo'].forEach(id=>{const b=document.getElementById(id);b.disabled=true;b.title='Sample only — unlock to use';});
+ document.getElementById('rsvpYes').textContent='💬 RSVP on Messenger (sample)';
+ const f=document.querySelector('footer');
+ if(f)f.innerHTML='👑 This is a <b>sample preview</b> of a premium design.<br><a href="templates.html">Unlock this design for ₱299 →</a> · <a href="invites.html">Free designs</a>';
+}else{
+ document.getElementById('rsvpYes').onclick=()=>rsvp(true);
+ document.getElementById('rsvpNo').onclick=()=>rsvp(false);
+}
 </script></body></html>
