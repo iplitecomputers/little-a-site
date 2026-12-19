@@ -118,11 +118,11 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
     <h2 class="big-head">Event Guide</h2>
     <p style="letter-spacing:.3em;font-weight:800;color:var(--dark)">SO JOIN US</p>
     <div class="date-grid"><div><small>DATE</small><b id="dDay">--</b></div><div><small>MONTH</small><b id="dMonth">---</b></div><div><small>DAY</small><b id="dDow">---</b></div></div>
-    <div class="card"><p style="letter-spacing:.25em;font-weight:800">CEREMONY</p><p class="venue" id="ceremonyVenue">Church Venue</p><p class="time" id="ceremonyTime"></p></div>
-    <div class="card"><p style="letter-spacing:.25em;font-weight:800">RECEPTION</p><p class="venue" id="receptionVenue">Reception Venue</p><p class="time" id="receptionTime"></p>
+    <div class="card"><p style="letter-spacing:.25em;font-weight:800" id="ceremonyLabel">CEREMONY</p><p class="venue" id="ceremonyVenue">Church Venue</p><p class="time" id="ceremonyTime"></p></div>
+    <div class="card" id="receptionCard"><p style="letter-spacing:.25em;font-weight:800">RECEPTION</p><p class="venue" id="receptionVenue">Reception Venue</p><p class="time" id="receptionTime"></p>
     <a class="btn hidden" id="mapLink" target="_blank" rel="noopener">📍 View Map</a></div>
   </section>
-  <div class="checker"></div>
+  <div class="checker" id="godDivider"></div>
   <section class="reveal" id="godSection">
     <h2 class="big-head">Godparents</h2>
     <div class="god-grid"><div><h3>NINONG</h3><div id="ninong"></div></div><div><h3>NINANG</h3><div id="ninang"></div></div></div>
@@ -132,10 +132,10 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
     <h2 class="big-head">Dress Code</h2>
     <p class="msg" id="dress" style="font-family:var(--display);font-size:1.4rem;color:var(--main);font-weight:800">You are welcome to wear comfortable clothes.</p>
   </section>
-  <div class="checker"></div>
-  <section class="reveal">
-    <h2 class="big-head">Gift Ideas</h2>
-    <p class="msg">Your prayers and presence are all that we request, but if you desire to give, please consider:</p>
+  <div class="checker" id="giftDivider"></div>
+  <section class="reveal" id="giftSection">
+    <h2 class="big-head" id="giftHead">Gift Ideas</h2>
+    <p class="msg" id="giftIntro">Your prayers and presence are all that we request, but if you desire to give, please consider:</p>
     <div id="gifts"></div>
   </section>
   <div class="checker"></div>
@@ -163,7 +163,23 @@ const SAMPLES={
  boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES'},
  girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS'},
  unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
+const OCC={
+ christening:{subtitle:'Christening',kicker:null,ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
+ birthday:{subtitle:'Birthday Party',kicker:"Let's party and celebrate",ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
+ wedding:{subtitle:'Wedding Day',kicker:'Together with their families',ceremonyLabel:'CEREMONY',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',reception:true,godparents:false,giftHead:'Wishes & Gifts',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false},
+ other:{subtitle:'Special Occasion',kicker:'Join us as we celebrate',ceremonyLabel:'EVENT VENUE',ceremonyVenue:'Event Venue, Iloilo City',reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false}};
+function occasionOf(d){if(d.occasion&&OCC[d.occasion])return d.occasion;
+ if(d.ninong||d.ninang||/christen/i.test(d.subtitle||''))return 'christening';
+ if(/wedding/i.test(d.subtitle||''))return 'wedding';
+ if(/birthday/i.test(d.subtitle||''))return 'birthday';
+ return 'other'}
 let D={...SAMPLES[design],guest:'Guest',message:'It would mean so much to have you celebrate this special day with us.',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',ceremonyTime:'At 9:00 in the morning',receptionVenue:'Reception Venue, Iloilo City',receptionTime:'At 11:00 in the morning',map:'',photo:'',music:'',dateISO:'',ninong:'Godfather One\nGodfather Two\nGodfather Three',ninang:'Godmother One\nGodmother Two\nGodmother Three'};
+/* occasion sample defaults (only before real data overrides below) */
+if(q.get('occasion')&&OCC[q.get('occasion')]){const o=OCC[q.get('occasion')];D.occasion=q.get('occasion');
+ D.subtitle=o.subtitle;if(o.kicker)D.kicker=o.kicker;D.ceremonyVenue=o.ceremonyVenue;
+ if(!o.reception){D.receptionVenue='';D.receptionTime=''}
+ if(!o.godparents){D.ninong='';D.ninang=''}
+ if(!o.sampleGifts)D.gifts='';}
 function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[design];
  document.querySelectorAll('[data-motif]').forEach(e=>e.textContent=s.motif);
  document.querySelector('[data-seal]').textContent=s.seal;
@@ -171,7 +187,7 @@ function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[desig
  document.querySelectorAll('#picker button').forEach(b=>b.classList.toggle('on',b.dataset.d===design));}
 const picker=document.getElementById('picker');
 picker.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
-picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={guest:D.guest};D={...D,...SAMPLES[design]};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
+picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,kicker:D.kicker,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 let target=null;
@@ -183,21 +199,32 @@ function render(){
  document.getElementById('guestName').textContent=D.guest||'Guest';
  document.getElementById('gateGuest').textContent=D.guest&&D.guest!=='Guest'?('For '+D.guest):'';
  document.getElementById('message').textContent=D.message||'';
+ const occ=occasionOf(D),o=OCC[occ];
+ document.getElementById('ceremonyLabel').textContent=o.ceremonyLabel;
  document.getElementById('ceremonyVenue').textContent=D.ceremonyVenue||D.venue||'Venue to follow';
  document.getElementById('ceremonyTime').textContent=D.ceremonyTime||D.date||'';
  document.getElementById('receptionVenue').textContent=D.receptionVenue||'';
  document.getElementById('receptionTime').textContent=D.receptionTime||'';
+ document.getElementById('receptionCard').classList.toggle('hidden',!(o.reception&&(D.receptionVenue||D.receptionTime)));
  document.getElementById('dress').textContent=D.dress||s.dress;
  document.getElementById('countLabel').textContent=s.count;
  const gifts=Array.isArray(D.gifts)?D.gifts:String(D.gifts||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
- document.getElementById('gifts').innerHTML=(gifts.length?gifts:s.gifts).map(g=>`<div class="gift reveal in">${esc(g)}</div>`).join('');
+ const showGifts=gifts.length?gifts:(o.sampleGifts?s.gifts:[]);
+ document.getElementById('giftHead').textContent=o.giftHead;
+ document.getElementById('giftIntro').textContent=o.giftIntro;
+ document.getElementById('gifts').innerHTML=showGifts.map(g=>`<div class="gift reveal in">${esc(g)}</div>`).join('');
+ document.getElementById('giftSection').classList.toggle('hidden',!showGifts.length);
+ document.getElementById('giftDivider').classList.toggle('hidden',!showGifts.length);
  lines('ninong',D.ninong);lines('ninang',D.ninang);
- document.getElementById('godSection').classList.toggle('hidden',!(D.ninong||D.ninang));
+ const showGod=o.godparents&&(D.ninong||D.ninang);
+ document.getElementById('godSection').classList.toggle('hidden',!showGod);
+ document.getElementById('godDivider').classList.toggle('hidden',!showGod);
  const map=document.getElementById('mapLink');
  if(D.map&&/^https?:\/\//.test(D.map)){map.href=D.map;map.classList.remove('hidden')}else map.classList.add('hidden');
- const ph=D.photo&&/^https?:\/\//.test(D.photo)?`<img class="photo" src="${esc(D.photo)}" alt="Celebrant photo">`:`<div class="photo-ph">${s.ph}</div>`;
+ const hasPhoto=D.photo&&(/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(D.photo));
+ const ph=hasPhoto?`<img class="photo" src="${esc(D.photo)}" alt="Celebrant photo">`:`<div class="photo-ph">${s.ph}</div>`;
  document.getElementById('photoWrap').innerHTML=ph;
- document.getElementById('photoWrap2').innerHTML=D.photo&&/^https?:\/\//.test(D.photo)?ph:'';
+ document.getElementById('photoWrap2').innerHTML=hasPhoto?ph:'';
  target=D.dateISO?new Date(D.dateISO):new Date(Date.now()+20*864e5);
  if(isNaN(target))target=new Date(Date.now()+20*864e5);
  document.getElementById('dDay').textContent=String(target.getDate()).padStart(2,'0');
@@ -208,13 +235,13 @@ setInterval(()=>{if(!target)return;let ms=Math.max(0,target-Date.now());
  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
  cD.textContent=d;cH.textContent=String(h).padStart(2,'0');cM.textContent=String(m).padStart(2,'0');cS.textContent=String(sec).padStart(2,'0')},1000);
 /* data: URL params (long link) then Firestore short link */
-['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
+['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang','occasion'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
 applyDesign();render();
 const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 if(code&&window.LI_FIREBASE){
  fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
  .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
-  Object.keys(f).forEach(k=>{if(f[k].stringValue)D[k]=f[k].stringValue});
+  Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
   if(D.design&&['boy','girl','unisex'].includes(D.design)&&!q.get('design'))design=D.design;
   if(!D.celebrant&&D.title)D.celebrant=D.title;
   applyDesign();render();

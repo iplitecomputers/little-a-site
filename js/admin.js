@@ -18,7 +18,7 @@ const PARAM_NAMES = {
     ceremonyVenue:"ceremonyVenue", ceremonyTime:"ceremonyTime",
     receptionVenue:"receptionVenue", receptionTime:"receptionTime",
     photo:"photo", music:"music", ninong:"ninong", ninang:"ninang",
-    dress:"dress", gifts:"gifts",
+    dress:"dress", gifts:"gifts", occasion:"occasion",
     phone:   "messenger"
 };
 
@@ -32,6 +32,125 @@ const submitButton = form.querySelector('button[type="submit"]');
 const noteText     = generatedBox.querySelector(".generated-note");
 
 let statusTimer = null;
+
+// ---------- occasion ----------
+const OCCASIONS = {
+    christening: { label:"Christening", subtitle:"Christening",
+        celebrant:"Celebrant name", celebrantPh:"e.g. Juan Miguel",
+        subtitlePh:"e.g. Christening",
+        ceremonyVenue:"Church / ceremony venue", ceremonyVenuePh:"e.g. St. Anne Parish Church, Molo, Iloilo City",
+        ceremonyTime:"Ceremony time", reception:true, godparents:true,
+        giftsPh:"Baby Bath\nWipes\nMonetary gifts for future savings",
+        hint:"Christening invites include godparents (Ninong/Ninang).",
+        photo:"Celebrant photo" },
+    birthday: { label:"Birthday", subtitle:"Birthday Party",
+        celebrant:"Birthday celebrant name", celebrantPh:"e.g. Maria Clara",
+        subtitlePh:"e.g. 7th Birthday",
+        ceremonyVenue:"Party venue", ceremonyVenuePh:"e.g. Jollibee / party hall, Iloilo City",
+        ceremonyTime:"Party time", reception:false, godparents:false,
+        giftsPh:"Toys\nBooks\nMonetary gifts",
+        hint:"Birthday invites have no godparents section — just the party details.",
+        photo:"Birthday celebrant photo" },
+    wedding: { label:"Wedding", subtitle:"Wedding Day",
+        celebrant:"Couple's names", celebrantPh:"e.g. Sarah & James",
+        subtitlePh:"e.g. Wedding Day",
+        ceremonyVenue:"Ceremony venue", ceremonyVenuePh:"e.g. St. Anne Parish Church, Molo, Iloilo City",
+        ceremonyTime:"Ceremony time", reception:true, godparents:false,
+        giftsPh:"Monetary gifts\nHome essentials",
+        hint:"Wedding invites show ceremony + reception, no godparents section.",
+        photo:"Couple photo" },
+    other: { label:"Special Occasion", subtitle:"Special Occasion",
+        celebrant:"Celebrant / honoree name", celebrantPh:"e.g. Ana Santos",
+        subtitlePh:"e.g. Baby Shower / Anniversary / Debut",
+        ceremonyVenue:"Event venue", ceremonyVenuePh:"e.g. Function hall, Iloilo City",
+        ceremonyTime:"Event time", reception:false, godparents:false,
+        giftsPh:"Monetary gifts",
+        hint:"For baby showers, debuts, anniversaries and other celebrations.",
+        photo:"Celebrant photo" }
+};
+function occasion() {
+    const v = (document.getElementById("occasion")||{}).value || "christening";
+    return OCCASIONS[v] ? v : "christening";
+}
+function applyOccasion() {
+    const o = OCCASIONS[occasion()];
+    const set = (id, text) => { const el=document.getElementById(id); if(el) el.textContent=text; };
+    const ph  = (id, text) => { const el=document.getElementById(id); if(el) el.placeholder=text; };
+    set("celebrantLabel", o.celebrant);       ph("celebrant", o.celebrantPh);
+    ph("subtitle", o.subtitlePh);
+    set("ceremonyVenueLabel", o.ceremonyVenue); ph("ceremonyVenue", o.ceremonyVenuePh);
+    set("ceremonyTimeLabel", o.ceremonyTime);
+    set("photoLabel", o.photo);
+    set("occasionHint", o.hint);
+    ph("gifts", o.giftsPh);
+    document.querySelectorAll(".christening-only").forEach(el =>
+        el.classList.toggle("hidden", !o.godparents));
+    ["receptionVenueWrap","receptionTimeWrap"].forEach(id => {
+        const el=document.getElementById(id);
+        if(el) el.classList.toggle("hidden", !o.reception);
+    });
+}
+
+// ---------- celebrant photo upload (compressed, stored with invite) ----------
+// Firestore documents max out at 1 MiB, so the photo is resized on the
+// device to a JPEG data URL of at most ~600k characters before saving.
+let uploadedPhoto = "";       // data URL, wins over the photo-link field
+let photoProcessing = false;
+const PHOTO_MAX_CHARS = 600000;
+
+async function compressPhoto(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch(e) {
+        bmp = await new Promise((res, rej) => {
+            const img = new Image();
+            img.onload = () => res(img); img.onerror = rej;
+            img.src = URL.createObjectURL(file);
+        });
+    }
+    const srcW = bmp.width, srcH = bmp.height;
+    for (const maxDim of [900, 760, 620, 500]) {
+        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        const w = Math.max(1, Math.round(srcW*scale)), h = Math.max(1, Math.round(srcH*scale));
+        const canvas = document.createElement("canvas"); canvas.width=w; canvas.height=h;
+        canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
+        for (const q of [0.82, 0.72, 0.62, 0.52]) {
+            const url = canvas.toDataURL("image/jpeg", q);
+            if (url.length <= PHOTO_MAX_CHARS) return url;
+        }
+    }
+    throw new Error("That photo is still too large after resizing. Please try another photo.");
+}
+
+function wirePhotoUpload() {
+    const input = document.getElementById("photoUpload");
+    if (!input) return;
+    const wrap = document.getElementById("photoPreviewWrap");
+    const img  = document.getElementById("photoPreview");
+    const status = document.getElementById("photoStatus");
+    input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { alert("Please choose an image file."); input.value=""; return; }
+        photoProcessing = true;
+        status.textContent = "Preparing your photo…";
+        wrap.classList.remove("hidden");
+        try {
+            uploadedPhoto = await compressPhoto(file);
+            img.src = uploadedPhoto;
+            const kb = Math.round(uploadedPhoto.length * 3/4 / 1024);
+            status.textContent = "Photo ready ✓ (" + kb + " KB) — it will appear on the invitation.";
+        } catch(err) {
+            uploadedPhoto = ""; input.value = "";
+            status.textContent = err.message || "Could not read that photo. Please try another.";
+        } finally { photoProcessing = false; }
+    });
+    const remove = document.getElementById("photoRemove");
+    if (remove) remove.addEventListener("click", () => {
+        uploadedPhoto = ""; input.value = ""; img.removeAttribute("src");
+        wrap.classList.add("hidden"); status.textContent = "";
+    });
+}
 
 // ---------- helpers ----------
 // Accepts "username", "@username", "m.me/username",
@@ -47,6 +166,11 @@ function normalizeMessenger(raw) {
 }
 
 function getValue(id) {
+    if (id === "occasion") return occasion();
+    if (id === "photo" && uploadedPhoto) return uploadedPhoto;
+    const o = OCCASIONS[occasion()];
+    if ((id === "ninong" || id === "ninang") && !o.godparents) return "";
+    if ((id === "receptionVenue" || id === "receptionTime") && !o.reception) return "";
     const field = document.getElementById(id);
     if (!field) return "";
     const value = field.value.trim();
@@ -102,7 +226,8 @@ function buildLongUrl() {
     url.searchParams.set("design", (document.getElementById("design")||{}).value || "unisex");
     Object.keys(PARAM_NAMES).forEach(function (id) {
         const value = getValue(id);
-        if (value !== "") url.searchParams.set(PARAM_NAMES[id], value);
+        if (value !== "" && value.indexOf("data:") !== 0)
+            url.searchParams.set(PARAM_NAMES[id], value);
     });
     return url.toString();
 }
@@ -155,9 +280,11 @@ form.addEventListener("submit", async function (event) {
     }
     document.getElementById("phone").setCustomValidity("");
     try { localStorage.setItem("li_host_messenger", document.getElementById("phone").value.trim()); } catch(e) {}
+    if (photoProcessing) { alert("Your photo is still being prepared — please wait a moment, then tap Generate again."); return; }
     if (!getValue("guest")) document.getElementById("guest").value = "Guest";
+    if (!getValue("subtitle")) document.getElementById("subtitle").value = OCCASIONS[occasion()].subtitle;
     if (!getValue("title")) document.getElementById("title").value =
-        getValue("celebrant") ? getValue("celebrant") + "'s Celebration" : "You're Invited";
+        getValue("celebrant") ? getValue("celebrant") + " — " + getValue("subtitle") : "You're Invited";
 
     let finalUrl;
 
@@ -176,6 +303,7 @@ form.addEventListener("submit", async function (event) {
             photo: getValue("photo"), music: getValue("music"),
             ninong: getValue("ninong"), ninang: getValue("ninang"),
             dress: getValue("dress"), gifts: getValue("gifts"),
+            occasion: occasion(),
             messenger: phoneDigits, phone: phoneDigits,
             design:    (document.getElementById("design")||{}).value||"unisex",
             createdAt: new Date().toISOString(),
@@ -202,7 +330,8 @@ form.addEventListener("submit", async function (event) {
             noteText.textContent =
                 "Your invitation link is ready below (long link). The short-link " +
                 "save did not go through (" + error.message + "), but this link " +
-                "works the same — copy or share it to your guest.";
+                "works the same — copy or share it to your guest." +
+                (uploadedPhoto ? " Note: the uploaded photo could not be included in this long link; generate again to retry the short link with the photo." : "");
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = originalLabel;
@@ -272,6 +401,16 @@ if (shareButton) shareButton.addEventListener("click", async function () {
 });
 
 urlInput.addEventListener("focus", function () { urlInput.select(); });
+
+// ---------- occasion + photo wiring ----------
+(function(){
+  const q = new URLSearchParams(location.search), occ = q.get("occasion");
+  const sel = document.getElementById("occasion");
+  if (sel && OCCASIONS[occ]) sel.value = occ;
+  if (sel) sel.addEventListener("change", applyOccasion);
+  applyOccasion();
+  wirePhotoUpload();
+})();
 
 // ---------- auth gate + design preselect ----------
 (function(){
