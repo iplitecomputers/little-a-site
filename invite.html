@@ -131,12 +131,11 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
     <h2 class="big-head">Event Guide</h2>
     <p style="letter-spacing:.3em;font-weight:800;color:var(--dark)">SO JOIN US</p>
     <div class="date-grid"><div><small>DATE</small><b id="dDay">--</b></div><div><small>MONTH</small><b id="dMonth">---</b></div><div><small>DAY</small><b id="dDow">---</b></div></div>
-    <div class="card"><p style="letter-spacing:.25em;font-weight:800" id="ceremonyLabel">CEREMONY</p><p class="venue" id="ceremonyVenue">Church Venue</p><p class="time" id="ceremonyTime"></p></div>
-    <div class="card" id="receptionCard"><p style="letter-spacing:.25em;font-weight:800">RECEPTION</p><p class="venue" id="receptionVenue">Reception Venue</p><p class="time" id="receptionTime"></p>
-    <a class="btn hidden" id="mapLink" target="_blank" rel="noopener">📍 View Map</a></div>
+    <div class="card"><p style="letter-spacing:.25em;font-weight:800" id="ceremonyLabel">CEREMONY</p><p class="venue" id="ceremonyVenue">Church Venue</p><p class="time" id="ceremonyTime"></p><a class="btn hidden" id="mapLink" target="_blank" rel="noopener">📍 View Map</a></div>
+    <div class="card hidden" id="receptionCard"><p style="letter-spacing:.25em;font-weight:800">RECEPTION</p><p class="venue" id="receptionVenue">Reception Venue</p><p class="time" id="receptionTime"></p></div>
   </section>
-  <div class="checker" id="godDivider"></div>
-  <section class="reveal" id="godSection">
+  <div class="checker hidden" id="godDivider"></div>
+  <section class="reveal hidden" id="godSection">
     <h2 class="big-head">Godparents</h2>
     <div class="god-grid"><div><h3>NINONG</h3><div id="ninong"></div></div><div><h3>NINANG</h3><div id="ninang"></div></div></div>
   </section>
@@ -178,10 +177,10 @@ const SAMPLES={
  unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'},
  gold:{celebrant:'Isabella Marie',subtitle:'Christening',kicker:'With grateful hearts, we celebrate',motif:'✨',seal:'✦',ph:'✦',dress:'White and gold attire is warmly encouraged.',gifts:['Monetary gifts','Baby Essentials','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
 const OCC={
- christening:{subtitle:'Christening',kicker:null,ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
- birthday:{subtitle:'Birthday Party',kicker:"Let's party and celebrate",ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
- wedding:{subtitle:'Wedding Day',kicker:'Together with their families',ceremonyLabel:'CEREMONY',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',reception:true,godparents:false,giftHead:'Wishes & Gifts',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false},
- other:{subtitle:'Special Occasion',kicker:'Join us as we celebrate',ceremonyLabel:'EVENT VENUE',ceremonyVenue:'Event Venue, Iloilo City',reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false}};
+ christening:{subtitle:'Christening',kicker:null,ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
+ birthday:{subtitle:'Birthday Party',kicker:"Let's party and celebrate",ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
+ wedding:{subtitle:'Wedding Day',kicker:'Together with their families',ceremonyLabel:'CEREMONY',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:false,giftHead:'Wishes & Gifts',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false},
+ other:{subtitle:'Special Occasion',kicker:'Join us as we celebrate',ceremonyLabel:'EVENT VENUE',ceremonyVenue:'Event Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false}};
 function occasionOf(d){if(d.occasion&&OCC[d.occasion])return d.occasion;
  if(d.ninong||d.ninang||/christen/i.test(d.subtitle||''))return 'christening';
  if(/wedding/i.test(d.subtitle||''))return 'wedding';
@@ -209,13 +208,23 @@ function render(){
  const s=SAMPLES[design];
  document.getElementById('heroKicker').textContent=D.kicker||s.kicker;
  document.getElementById('celebrant').textContent=D.celebrant||D.title||s.celebrant;
- document.getElementById('subtitle').textContent=D.subtitle||s.subtitle;
+ const occ0=occasionOf(D);
+ let subText=D.subtitle||s.subtitle;
+ if(occ0!=='christening'&&/christen/i.test(subText))subText=OCC[occ0].subtitle;
+ document.getElementById('subtitle').textContent=subText;
  document.getElementById('guestName').textContent=D.guest||'Guest';
  document.getElementById('gateGuest').textContent=D.guest&&D.guest!=='Guest'?('For '+D.guest):'';
  document.getElementById('message').textContent=D.message||'';
  const occ=occasionOf(D),o=OCC[occ];
+ // Rule: only christening + wedding have a church/ceremony; only christening
+ // has godparents. Birthday/other show party/event venue only — strip any
+ // leftover church venue, reception, or godparent names from old data.
+ if(!o.godparents){D.ninong='';D.ninang=''}
+ if(!o.reception){D.receptionVenue='';D.receptionTime=''}
+ let venueText=D.ceremonyVenue||D.venue||'';
+ if(!o.church&&/church|parish|cathedral|chapel/i.test(venueText))venueText='';
  document.getElementById('ceremonyLabel').textContent=o.ceremonyLabel;
- document.getElementById('ceremonyVenue').textContent=D.ceremonyVenue||D.venue||'Venue to follow';
+ document.getElementById('ceremonyVenue').textContent=venueText||o.ceremonyVenue;
  document.getElementById('ceremonyTime').textContent=D.ceremonyTime||D.date||'';
  document.getElementById('receptionVenue').textContent=D.receptionVenue||'';
  document.getElementById('receptionTime').textContent=D.receptionTime||'';

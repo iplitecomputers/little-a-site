@@ -39,33 +39,33 @@ const OCCASIONS = {
         celebrant:"Celebrant name", celebrantPh:"e.g. Juan Miguel",
         subtitlePh:"e.g. Christening",
         ceremonyVenue:"Church / ceremony venue", ceremonyVenuePh:"e.g. St. Anne Parish Church, Molo, Iloilo City",
-        ceremonyTime:"Ceremony time", reception:true, godparents:true,
+        ceremonyTime:"Ceremony time", church:true, reception:true, godparents:true,
         giftsPh:"Baby Bath\nWipes\nMonetary gifts for future savings",
-        hint:"Christening invites include godparents (Ninong/Ninang).",
+        hint:"Christening: church ceremony + reception + godparents (Ninong/Ninang).",
         photo:"Celebrant photo" },
     birthday: { label:"Birthday", subtitle:"Birthday Party",
         celebrant:"Birthday celebrant name", celebrantPh:"e.g. Maria Clara",
         subtitlePh:"e.g. 7th Birthday",
         ceremonyVenue:"Party venue", ceremonyVenuePh:"e.g. Jollibee / party hall, Iloilo City",
-        ceremonyTime:"Party time", reception:false, godparents:false,
+        ceremonyTime:"Party time", church:false, reception:false, godparents:false,
         giftsPh:"Toys\nBooks\nMonetary gifts",
-        hint:"Birthday invites have no godparents section — just the party details.",
+        hint:"Birthday: party venue only — no church, no ceremony, no godparents.",
         photo:"Birthday celebrant photo" },
     wedding: { label:"Wedding", subtitle:"Wedding Day",
         celebrant:"Couple's names", celebrantPh:"e.g. Sarah & James",
         subtitlePh:"e.g. Wedding Day",
-        ceremonyVenue:"Ceremony venue", ceremonyVenuePh:"e.g. St. Anne Parish Church, Molo, Iloilo City",
-        ceremonyTime:"Ceremony time", reception:true, godparents:false,
+        ceremonyVenue:"Church / ceremony venue", ceremonyVenuePh:"e.g. St. Anne Parish Church, Molo, Iloilo City",
+        ceremonyTime:"Ceremony time", church:true, reception:true, godparents:false,
         giftsPh:"Monetary gifts\nHome essentials",
-        hint:"Wedding invites show ceremony + reception, no godparents section.",
+        hint:"Wedding: church ceremony + reception — no godparents section.",
         photo:"Couple photo" },
     other: { label:"Special Occasion", subtitle:"Special Occasion",
         celebrant:"Celebrant / honoree name", celebrantPh:"e.g. Ana Santos",
         subtitlePh:"e.g. Baby Shower / Anniversary / Debut",
         ceremonyVenue:"Event venue", ceremonyVenuePh:"e.g. Function hall, Iloilo City",
-        ceremonyTime:"Event time", reception:false, godparents:false,
+        ceremonyTime:"Event time", church:false, reception:false, godparents:false,
         giftsPh:"Monetary gifts",
-        hint:"For baby showers, debuts, anniversaries and other celebrations.",
+        hint:"Other occasion: event venue only — no church, no ceremony, no godparents.",
         photo:"Celebrant photo" }
 };
 function occasion() {
@@ -85,6 +85,16 @@ function applyOccasion() {
     ph("gifts", o.giftsPh);
     document.querySelectorAll(".christening-only").forEach(el =>
         el.classList.toggle("hidden", !o.godparents));
+    // Only christening has godparents; only christening/wedding have a church.
+    // Clear leftover values so they can never be saved/shown for other occasions.
+    if (!o.godparents) ["ninong","ninang"].forEach(id => {
+        const el=document.getElementById(id); if(el) el.value=""; });
+    if (!o.church) {
+        const cv=document.getElementById("ceremonyVenue");
+        if (cv && /church|parish|cathedral|chapel/i.test(cv.value)) cv.value="";
+    }
+    if (!o.reception) ["receptionVenue","receptionTime"].forEach(id => {
+        const el=document.getElementById(id); if(el) el.value=""; });
     // Weddings default to the Elegant Gold & White motif unless the host picked a design
     const dsel = document.getElementById("design");
     if (dsel && occasion() === "wedding" && !dsel.dataset.touched) dsel.value = "gold";
