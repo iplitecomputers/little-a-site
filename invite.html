@@ -1,275 +1,252 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#fffaf4">
-
-    <title>Little Invites | You're Invited</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/rsvp.css">
-
-    <!-- Seal override: shows the Little A's Creation "A" instead of the letter L -->
-    <style>
-        .wax-seal {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-            overflow: visible !important;
-            font-size: 0 !important;
-        }
-        .wax-seal::before,
-        .wax-seal::after { display: none !important; }
-        .wax-seal .seal-logo {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 8px rgba(80, 30, 30, 0.35));
-            pointer-events: none;
-        }
-    </style>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Invites | You're Invited</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ===== Three genuinely different elegant designs (2026-12-19 fix) =====
-   Previously only the page tint changed; envelope/letter/buttons stayed
-   hardcoded pink-peach in css/style.css, so all three looked the same. */
-.design-picker{position:fixed;top:12px;right:12px;z-index:99;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px;box-shadow:0 4px 20px rgba(0,0,0,.18)}
-.design-picker button{border:0;background:transparent;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:800;font-family:Nunito,sans-serif}
-body[data-design=boy] .design-picker button.on{background:#16294d;color:#f3d27a}
-body[data-design=girl] .design-picker button.on{background:#b03a6b;color:#fff}
-body[data-design=unisex] .design-picker button.on{background:#5a6b57;color:#fff}
-.letter::after{display:block;font-size:1.5rem;line-height:1;margin-top:12px}
-body[data-design] .letter-kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
-body[data-design] .mascot{background:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Nunito,sans-serif;overflow-x:hidden;background:#fff;color:#333}
+body.locked{overflow:hidden}
+:root{--main:#4aa8dd;--dark:#2b7fb8;--soft:#e8f6fd;--accent:#666;--display:'Baloo 2',cursive;--script:'Baloo 2',cursive}
+body[data-design=girl]{--main:#d95d93;--dark:#a83a6b;--soft:#fff0f6;--accent:#e8a2bf;--display:'Cormorant Garamond',serif;--script:'Great Vibes',cursive;background:linear-gradient(180deg,#fff7fa,#ffeef5)}
+body[data-design=unisex]{--main:#6d8563;--dark:#46543f;--soft:#eef2e6;--accent:#a98f4e;--display:'Cormorant Garamond',serif;--script:'Cormorant Garamond',serif;background:linear-gradient(180deg,#fbf7ec,#f1f4e9)}
+/* gate */
+#gate{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .7s,visibility .7s}
+body[data-design=girl] #gate{background:radial-gradient(circle at 15% 15%,#ffd6e8,transparent 40%),radial-gradient(circle at 85% 85%,#ffe3ee,transparent 40%),#fff7fa}
+body[data-design=unisex] #gate{background:radial-gradient(ellipse at 15% 0,#dfe8d4,transparent 50%),#fbf7ec}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-kicker{font-family:var(--script);font-size:clamp(2rem,8vw,3rem);color:var(--dark);margin:0}
+body[data-design=boy] .gate-kicker{font-style:italic}
+.envelope{width:min(340px,82vw);aspect-ratio:1.55;position:relative;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.env-body{position:absolute;inset:0;background:linear-gradient(150deg,#bfe6f7,#8fd0f0);border-radius:14px;overflow:hidden}
+body[data-design=girl] .env-body{background:linear-gradient(150deg,#ffd9e8,#f79ec2)}
+body[data-design=unisex] .env-body{background:linear-gradient(150deg,#dfe8d4,#b7c8ab)}
+.env-body:before,.env-body:after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.5%,rgba(255,255,255,.55) 50%,transparent 50.5%),linear-gradient(to top left,transparent 49.5%,rgba(255,255,255,.55) 50%,transparent 50.5%)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(180deg,#d9f1fc,#a5dcf5);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+body[data-design=girl] .env-flap{background:linear-gradient(180deg,#ffe9f2,#f9b8d2)}
+body[data-design=unisex] .env-flap{background:linear-gradient(180deg,#eef3e4,#c4d4b8)}
+#gate.opening .env-flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:2rem;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2}
+body[data-design=boy] .seal{background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/22px 22px;border:4px solid #fff}
+body[data-design=boy] .seal span{background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.motif{position:absolute;font-size:1.7rem;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+#enterBtn{background:linear-gradient(180deg,#7ccdf2,#4aa8dd);color:#fff;border:3px solid #bfe6f7;border-radius:18px;padding:14px 74px;font-family:var(--display);font-size:1.7rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(74,168,221,.4)}
+body[data-design=girl] #enterBtn{background:linear-gradient(180deg,#f2a4c4,#d95d93);border-color:#ffd6e8;border-radius:999px}
+body[data-design=unisex] #enterBtn{background:linear-gradient(180deg,#8fa984,#5a6b57);border-color:#dfe8d4;border-radius:999px}
+.gate-guest{font-weight:800;color:var(--dark)}
+/* layout */
+main{max-width:560px;margin:0 auto;padding:0 18px 60px}
+section{padding:44px 0 10px;text-align:center}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+.checker{height:26px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/26px 26px;border-block:2px solid #222}
+body[data-design=girl] .checker{background:radial-gradient(circle at 13px -4px,transparent 12px,#f2a4c4 13px);background-size:26px 16px;height:16px;border:0}
+body[data-design=unisex] .checker{background:linear-gradient(90deg,transparent,#8fa984,#cdbb8a,#8fa984,transparent);height:3px;border:0}
+.hero-kicker{font-family:var(--script);font-size:clamp(1.9rem,7vw,2.6rem);margin:26px 0 0;color:#444}
+body[data-design=girl] .hero-kicker,body[data-design=unisex] .hero-kicker{color:var(--dark)}
+.hero-name{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,12vw,4.4rem);line-height:1.02;margin:6px 0;color:var(--main);text-transform:uppercase}
+body[data-design=boy] .hero-name{font-style:italic;color:#5db6e8;text-shadow:3px 3px 0 #2b7fb8,-1px -1px 0 #2b7fb8}
+body[data-design=girl] .hero-name{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:var(--dark)}
+.hero-sub{font-family:var(--display);font-size:clamp(1.2rem,5vw,1.7rem);letter-spacing:.08em;text-transform:uppercase;color:#444;margin:8px 0}
+.photo{width:min(420px,92%);aspect-ratio:4/5;object-fit:cover;border-radius:22px;margin:22px auto 6px;display:block;box-shadow:0 18px 36px rgba(0,0,0,.2)}
+body[data-design=boy] .photo{border:6px solid #fff;outline:3px dashed #999}
+body[data-design=girl] .photo{border:5px double var(--accent);border-radius:200px 200px 24px 24px}
+body[data-design=unisex] .photo{border:2px solid #8fa984;border-radius:200px 200px 18px 18px}
+.photo-ph{width:min(420px,92%);aspect-ratio:4/3;margin:22px auto;border-radius:22px;display:grid;place-items:center;font-size:4.5rem;background:var(--soft);border:3px dashed var(--main)}
+.big-head{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,11vw,4rem);line-height:1.05;text-transform:uppercase;margin:10px 0;color:#777}
+body[data-design=boy] .big-head{color:#8a8a8a;-webkit-text-stroke:2px #666;text-shadow:2px 2px 0 #ddd}
+body[data-design=girl] .big-head{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:var(--dark)}
+body[data-design=unisex] .big-head{color:var(--dark);letter-spacing:.06em}
+.msg{font-size:1.08rem;line-height:1.65;max-width:440px;margin:12px auto}
+.date-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;border:2px solid var(--main);max-width:440px;margin:18px auto;background:#fff}
+.date-grid div{padding:12px 6px}.date-grid div+div{border-left:2px solid var(--main)}
+.date-grid small{display:block;letter-spacing:.25em;font-weight:800;color:var(--dark)}
+.date-grid b{font-family:var(--display);font-size:1.7rem}
+.card{background:#fff;border:2px solid var(--soft);border-radius:20px;padding:24px 18px;margin:16px auto;max-width:460px;box-shadow:0 10px 26px rgba(0,0,0,.07)}
+body[data-design=boy] .card{border:3px dashed #bbb}
+.venue{font-family:var(--display);font-size:clamp(1.6rem,7vw,2.3rem);font-weight:800;color:var(--main);line-height:1.15;margin:6px 0}
+body[data-design=girl] .venue,body[data-design=unisex] .venue{color:var(--dark)}
+.time{font-family:var(--display);font-size:1.25rem;text-transform:uppercase;letter-spacing:.06em}
+.btn{display:inline-block;background:var(--main);color:#fff;text-decoration:none;font-weight:800;padding:13px 34px;border-radius:999px;margin-top:14px;box-shadow:0 8px 18px rgba(0,0,0,.18);border:0;cursor:pointer;font-size:1rem}
+body[data-design=boy] .btn{border-radius:14px}
+.btn.ghost{background:#fff;color:var(--dark);border:2px solid var(--main)}
+.god-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;margin:16px auto;text-align:center}
+.god-grid h3{font-family:var(--display);color:var(--dark);letter-spacing:.15em;margin:0 0 10px}
+.god-grid p{margin:5px 0;font-weight:700;color:var(--main);font-size:.95rem}
+body[data-design=girl] .god-grid p,body[data-design=unisex] .god-grid p{color:#555}
+.gift{border:3px dashed #bbb;border-radius:16px;padding:20px;margin:14px auto;max-width:420px;font-family:var(--display);font-size:1.55rem;font-weight:800;color:var(--main);background:#fff}
+body[data-design=girl] .gift{border:2px solid var(--accent);color:var(--dark);border-radius:24px}
+body[data-design=unisex] .gift{border:1.5px solid #8fa984;color:var(--dark)}
+.count{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--main);max-width:460px;margin:16px auto;background:#fff}
+.count div{padding:14px 2px}.count b{font-family:var(--display);font-size:1.8rem;color:var(--dark);display:block}
+.count small{letter-spacing:.18em;font-weight:800;font-size:.62rem}
+.see{font-family:var(--script);font-size:2rem;color:var(--dark);transform:rotate(-3deg)}
+footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
+#musicBtn{position:fixed;top:14px;right:14px;z-index:60;width:48px;height:48px;border-radius:50%;border:0;background:var(--main);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+#musicBtn.spin{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.picker{position:fixed;top:14px;left:14px;z-index:60;background:rgba(255,255,255,.94);border-radius:999px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.picker button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-weight:800;cursor:pointer}
+.picker button.on{background:var(--main);color:#fff}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head>
+<body class="locked">
+<div class="picker" id="picker"></div>
+<button id="musicBtn" class="hidden" aria-label="Toggle music">♪</button>
 
-/* ---- BOY: midnight navy + gold, celestial prince, sharp & classic ---- */
-body[data-design=boy]{color:#f5ecd7;background:
- radial-gradient(circle at 12% 18%,rgba(243,210,122,.95) 0 2px,transparent 3px),
- radial-gradient(circle at 84% 10%,rgba(243,210,122,.9) 0 2px,transparent 3px),
- radial-gradient(circle at 70% 30%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),
- radial-gradient(circle at 22% 78%,rgba(243,210,122,.8) 0 2px,transparent 3px),
- radial-gradient(circle at 92% 72%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),
- radial-gradient(ellipse at 50% 0%,#2b4a7d 0%,#16294d 55%,#0c1830 100%)}
-body[data-design=boy].invite-page::before,body[data-design=boy].invite-page::after{background:radial-gradient(circle,#f3d27a,#b8860b);opacity:.9}
-body[data-design=boy] .eyebrow{color:#f3d27a}
-body[data-design=boy] .brand{font-family:"Playfair Display",serif}
-body[data-design=boy] .brand .c1,body[data-design=boy] .brand .c3,body[data-design=boy] .brand .c5{color:#f5ecd7}
-body[data-design=boy] .brand .c2,body[data-design=boy] .brand .c4,body[data-design=boy] .brand .c6{color:#e9c45c}
-body[data-design=boy] .mascot{box-shadow:0 0 0 3px #c9a227,0 10px 24px rgba(0,0,0,.45)}
-body[data-design=boy] .envelope-back{background:#0f2040;box-shadow:0 24px 44px rgba(0,0,0,.5)}
-body[data-design=boy] .envelope-front{background:linear-gradient(145deg,#24406e,#13294f);outline:2px solid rgba(201,162,39,.65);outline-offset:-10px}
-body[data-design=boy] .envelope-flap{background:linear-gradient(145deg,#2e4f84,#16294d);outline:2px solid rgba(201,162,39,.65);outline-offset:-10px}
-body[data-design=boy] .letter{background:linear-gradient(180deg,#fffdf4,#f7efdb);color:#1c2c4c;border:2px solid #c9a227;border-radius:4px}
-body[data-design=boy] .letter::before{background:linear-gradient(90deg,#16294d,#c9a227,#16294d);height:8px}
-body[data-design=boy] .letter::after{content:"♛";color:#b8860b}
-body[data-design=boy] .letter-kicker{color:#8a6d1f}
-body[data-design=boy] .letter h2{font-family:"Playfair Display",serif;color:#16294d}
-body[data-design=boy] .color-rule{background:linear-gradient(90deg,transparent,#c9a227,transparent);height:2px;width:110px}
-body[data-design=boy] .event-date{color:#8a6d1f;font-family:"Playfair Display",serif}
-body[data-design=boy] .map-link{color:#24406e}
-body[data-design=boy] .button-gold{background:linear-gradient(135deg,#24406e,#0f2040);color:#f3d27a;box-shadow:0 8px 18px rgba(0,0,0,.4);border-radius:4px}
-body[data-design=boy] .button-outline{background:transparent;color:#f3d27a;border:2px solid #c9a227;border-radius:4px}
-body[data-design=boy] .button-outline:hover{background:rgba(201,162,39,.16)}
-body[data-design=boy] .hint,body[data-design=boy] .footer-note,body[data-design=boy] .powered-label{color:#d9cfae}
-body[data-design=boy] .wax-seal{filter:drop-shadow(0 0 10px rgba(201,162,39,.8))}
+<div id="gate">
+  <p class="gate-kicker">You're Invited!</p>
+  <div class="envelope"><span class="motif" style="left:-34px;top:-16px" data-motif>🏁</span><span class="motif" style="right:-34px;top:-16px" data-motif>🏁</span>
+    <div class="env-body"></div><div class="env-flap"></div><div class="seal"><span data-seal>🏎️</span></div></div>
+  <p class="gate-guest" id="gateGuest"></p>
+  <button id="enterBtn">Enter</button>
+</div>
 
-/* ---- GIRL: blush + rose, floral script, soft scalloped ---- */
-body[data-design=girl]{color:#6d2447;background:
- radial-gradient(circle at 8% 12%,rgba(232,162,191,.55) 0 46px,transparent 47px),
- radial-gradient(circle at 94% 8%,rgba(255,205,224,.7) 0 60px,transparent 61px),
- radial-gradient(circle at 88% 88%,rgba(232,162,191,.45) 0 52px,transparent 53px),
- radial-gradient(circle at 5% 90%,rgba(255,214,232,.65) 0 42px,transparent 43px),
- linear-gradient(160deg,#fff5f9,#ffe3ee 55%,#fffaf4)}
-body[data-design=girl].invite-page::before{background:radial-gradient(circle,#ffb7d1,#e87aa8)}
-body[data-design=girl].invite-page::after{background:radial-gradient(circle,#ffd6e8,#f2a4c4)}
-body[data-design=girl] .eyebrow{color:#b03a6b}
-body[data-design=girl] .brand{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.8rem)}
-body[data-design=girl] .brand .c1,body[data-design=girl] .brand .c3,body[data-design=girl] .brand .c5{color:#b03a6b}
-body[data-design=girl] .brand .c2,body[data-design=girl] .brand .c4,body[data-design=girl] .brand .c6{color:#e87aa8}
-body[data-design=girl] .mascot{box-shadow:0 0 0 3px #f2a4c4,0 10px 22px rgba(176,58,107,.3)}
-body[data-design=girl] .envelope-back{background:#f6b8d0;box-shadow:0 22px 40px rgba(176,58,107,.28)}
-body[data-design=girl] .envelope-front{background:linear-gradient(145deg,#ffd9e8,#f79ec2);outline:2px dashed rgba(255,255,255,.9);outline-offset:-10px}
-body[data-design=girl] .envelope-flap{background:linear-gradient(145deg,#ffe9f2,#f9b8d2);outline:2px dashed rgba(255,255,255,.9);outline-offset:-10px}
-body[data-design=girl] .letter{background:#fffdfd;color:#6d2447;border:3px double #e87aa8;border-radius:30px}
-body[data-design=girl] .letter::before{background:radial-gradient(circle at 10px -4px,transparent 11px,#f79ec2 12px);background-size:22px 14px;height:14px;border-radius:30px 30px 0 0}
-body[data-design=girl] .letter::after{content:"✿  ❀  ✿";color:#e87aa8;font-size:1.1rem;letter-spacing:.3em}
-body[data-design=girl] .letter-kicker{color:#c2527f}
-body[data-design=girl] .letter h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(2.1rem,8vw,2.9rem);color:#9d2c5a}
-body[data-design=girl] .color-rule{background:linear-gradient(90deg,#f2a4c4,#b03a6b,#f2a4c4);width:90px}
-body[data-design=girl] .event-date{color:#b03a6b}
-body[data-design=girl] .map-link{color:#9d2c5a}
-body[data-design=girl] .button-gold{background:linear-gradient(135deg,#e87aa8,#b03a6b);color:#fff;box-shadow:0 8px 18px rgba(176,58,107,.35)}
-body[data-design=girl] .button-outline{background:#fff;color:#b03a6b;border:2px solid #f2a4c4}
-body[data-design=girl] .button-outline:hover{background:#fff0f6}
-body[data-design=girl] .hint,body[data-design=girl] .footer-note,body[data-design=girl] .powered-label{color:#9c5b78}
-
-/* ---- UNISEX: cream + sage, botanical arch, calm minimal ---- */
-body[data-design=unisex]{color:#3f4a3c;background:
- radial-gradient(ellipse at 15% 0%,rgba(143,169,132,.35),transparent 45%),
- radial-gradient(ellipse at 90% 100%,rgba(201,162,39,.18),transparent 45%),
- linear-gradient(170deg,#fbf7ec,#eef2e6 60%,#f7f3e8)}
-body[data-design=unisex].invite-page::before{background:linear-gradient(135deg,#8fa984,#5a6b57);border-radius:0 60% 0 60%}
-body[data-design=unisex].invite-page::after{background:linear-gradient(135deg,#cdbb8a,#a98f4e);border-radius:60% 0 60% 0}
-body[data-design=unisex] .eyebrow{color:#6d7f66}
-body[data-design=unisex] .brand{font-family:"Cormorant Garamond",serif;font-weight:700;letter-spacing:.06em}
-body[data-design=unisex] .brand .c1,body[data-design=unisex] .brand .c3,body[data-design=unisex] .brand .c5{color:#5a6b57}
-body[data-design=unisex] .brand .c2,body[data-design=unisex] .brand .c4,body[data-design=unisex] .brand .c6{color:#a98f4e}
-body[data-design=unisex] .mascot{box-shadow:0 0 0 3px #8fa984,0 10px 22px rgba(90,107,87,.3)}
-body[data-design=unisex] .envelope-back{background:#aebfa4;box-shadow:0 22px 40px rgba(90,107,87,.3)}
-body[data-design=unisex] .envelope-front{background:linear-gradient(145deg,#dfe8d4,#b7c8ab);outline:1.5px solid rgba(90,107,87,.55);outline-offset:-10px}
-body[data-design=unisex] .envelope-flap{background:linear-gradient(145deg,#eef3e4,#c4d4b8);outline:1.5px solid rgba(90,107,87,.55);outline-offset:-10px}
-body[data-design=unisex] .letter{background:linear-gradient(180deg,#fffef9,#f8f4e8);color:#3f4a3c;border:1.5px solid #8fa984;border-radius:130px 130px 18px 18px;padding-top:44px}
-body[data-design=unisex] .letter::before{background:linear-gradient(90deg,#8fa984,#cdbb8a,#8fa984);height:5px}
-body[data-design=unisex] .letter::after{content:"❦";color:#7d9273}
-body[data-design=unisex] .letter-kicker{color:#7d9273}
-body[data-design=unisex] .letter h2{font-family:"Cormorant Garamond",serif;font-size:clamp(1.9rem,7vw,2.6rem);color:#46543f}
-body[data-design=unisex] .color-rule{background:linear-gradient(90deg,transparent,#8fa984,transparent);height:2px;width:110px}
-body[data-design=unisex] .event-date{color:#5a6b57;font-family:"Cormorant Garamond",serif;font-size:1.3rem}
-body[data-design=unisex] .map-link{color:#5a6b57}
-body[data-design=unisex] .button-gold{background:linear-gradient(135deg,#7d9273,#4c5c48);color:#fff;box-shadow:0 8px 18px rgba(90,107,87,.35)}
-body[data-design=unisex] .button-outline{background:#fffef9;color:#4c5c48;border:2px solid #8fa984}
-body[data-design=unisex] .button-outline:hover{background:#eef2e6}
-body[data-design=unisex] .hint,body[data-design=unisex] .footer-note,body[data-design=unisex] .powered-label{color:#6d7f66}
-</style><script>document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search);let d=q.get('design')||'unisex';if(!['boy','girl','unisex'].includes(d))d='unisex';document.body.dataset.design=d;document.title='Little Invites | '+({boy:'Elegant Boy — Navy & Gold',girl:'Elegant Girl — Blush & Rose',unisex:'Elegant Unisex — Cream & Sage'}[d]);const bar=document.createElement('div');bar.className='design-picker';bar.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}" class="${x==d?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');document.body.appendChild(bar);bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.design=b.dataset.d;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));const u=new URL(location);u.searchParams.set('design',b.dataset.d);history.replaceState({},'',u)}})</script></head>
-
-<body class="invite-page">
-
-    <main class="invite-shell">
-
-        <header class="invite-header">
-
-            <img class="mascot"
-                 src="logo.png"
-                 alt="Little Invites mascot: a guinea pig in round glasses and a green cardigan"
-                 width="76"
-                 height="76">
-
-            <div class="invite-header-text">
-
-                <p class="eyebrow">A little something special</p>
-
-                <h1 class="brand" aria-label="Little Invites">
-                    <span aria-hidden="true">
-                        <span class="c1">L</span><span class="c2">i</span><span class="c3">t</span><span class="c4">t</span><span class="c5">l</span><span class="c6">e</span><span class="gap"></span><span class="c1">I</span><span class="c2">n</span><span class="c3">v</span><span class="c4">i</span><span class="c5">t</span><span class="c6">e</span><span class="c1">s</span>
-                    </span>
-                </h1>
-
-            </div>
-
-        </header>
-
-        <section class="envelope-stage" aria-label="Interactive invitation envelope">
-
-            <div class="envelope" id="envelope">
-
-                <div class="envelope-back"></div>
-
-                <article class="letter">
-
-                    <p class="letter-kicker">
-                        We would love to celebrate with you
-                    </p>
-
-                    <h2 id="eventTitle">
-                        A Special Celebration
-                    </h2>
-
-                    <div class="color-rule"></div>
-
-                    <p class="guest-line">
-                        Dear <strong id="guestName">Guest</strong>,
-                    </p>
-
-                    <p class="letter-message" id="message">
-                        It would mean so much to have you celebrate this special day with us.
-                    </p>
-
-                    <p class="event-date" id="eventDate">
-                        Date to be announced
-                    </p>
-
-                    <p class="event-venue" id="eventVenue">
-                        Venue details to follow
-                    </p>
-
-                    <a class="map-link hidden"
-                       id="mapLink"
-                       target="_blank"
-                       rel="noopener">
-                        View location
-                    </a>
-
-                    <div class="letter-actions">
-
-                        <a class="button button-gold" id="rsvpYes" href="#">
-                            Accept invitation
-                        </a>
-
-                        <a class="text-link" id="rsvpNo" href="#">
-                            Sorry, can't attend
-                        </a>
-
-                    </div>
-
-                    <p class="small-note">
-                        With love, and warm wishes
-                    </p>
-
-                </article>
-
-                <div class="envelope-front"></div>
-
-                <div class="envelope-flap"></div>
-
-                <div class="wax-seal" aria-hidden="true">
-                    <img class="seal-logo"
-                         src="logo.png"
-                         alt=""
-                         width="400"
-                         height="400">
-                </div>
-
-            </div>
-
-        </section>
-
-        <button class="button button-outline" id="openButton" type="button">
-            Open your invitation
-        </button>
-
-        <p class="hint" id="hint">
-            Tap the seal to reveal your invitation.
-        </p>
-
-        <p class="footer-note">
-            Made with care by <strong>Little Invites</strong>
-        </p>
-
-        <div class="powered-by">
-
-            <p class="powered-label">Powered by</p>
-
-            <img class="powered-logo"
-                 src="logo.png"
-                 alt="Little A's Creation, Prints and Crafts"
-                 width="480"
-                 height="429"
-                 decoding="async">
-
-        </div>
-
-    </main>
-
-    <script src="js/main.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/invite-loader.js"></script>
-    <script src="js/rsvp.js"></script>
-
-</body>
-</html>
+<main id="content">
+  <section class="reveal">
+    <p class="hero-kicker" id="heroKicker">Race on over and let's celebrate</p>
+    <h1 class="hero-name" id="celebrant">Juan Miguel</h1>
+    <p class="hero-sub" id="subtitle">1st Birthday &amp; Christening</p>
+    <div id="photoWrap"></div>
+    <p class="msg" id="message">It would mean so much to have you celebrate this special day with us.</p>
+    <p class="msg">Dear <b id="guestName">Guest</b>, you are warmly invited!</p>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal">
+    <h2 class="big-head">Event Guide</h2>
+    <p style="letter-spacing:.3em;font-weight:800;color:var(--dark)">SO JOIN US</p>
+    <div class="date-grid"><div><small>DATE</small><b id="dDay">--</b></div><div><small>MONTH</small><b id="dMonth">---</b></div><div><small>DAY</small><b id="dDow">---</b></div></div>
+    <div class="card"><p style="letter-spacing:.25em;font-weight:800">CEREMONY</p><p class="venue" id="ceremonyVenue">Church Venue</p><p class="time" id="ceremonyTime"></p></div>
+    <div class="card"><p style="letter-spacing:.25em;font-weight:800">RECEPTION</p><p class="venue" id="receptionVenue">Reception Venue</p><p class="time" id="receptionTime"></p>
+    <a class="btn hidden" id="mapLink" target="_blank" rel="noopener">📍 View Map</a></div>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal" id="godSection">
+    <h2 class="big-head">Godparents</h2>
+    <div class="god-grid"><div><h3>NINONG</h3><div id="ninong"></div></div><div><h3>NINANG</h3><div id="ninang"></div></div></div>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal">
+    <h2 class="big-head">Dress Code</h2>
+    <p class="msg" id="dress" style="font-family:var(--display);font-size:1.4rem;color:var(--main);font-weight:800">You are welcome to wear comfortable clothes.</p>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal">
+    <h2 class="big-head">Gift Ideas</h2>
+    <p class="msg">Your prayers and presence are all that we request, but if you desire to give, please consider:</p>
+    <div id="gifts"></div>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal">
+    <h2 class="big-head" style="text-transform:none">The Countdown</h2>
+    <p style="letter-spacing:.3em;font-weight:800;color:var(--dark)" id="countLabel">START YOUR ENGINES</p>
+    <div class="count"><div><b id="cD">0</b><small>DAYS</small></div><div><b id="cH">0</b><small>HOURS</small></div><div><b id="cM">0</b><small>MINUTES</small></div><div><b id="cS">0</b><small>SECONDS</small></div></div>
+    <p class="see">see you there!</p>
+    <div id="photoWrap2"></div>
+  </section>
+  <div class="checker"></div>
+  <section class="reveal">
+    <h2 class="big-head">RSVP</h2>
+    <p class="msg">Please let us know if you can come.</p>
+    <button class="btn" id="rsvpYes">💬 Accept on Messenger</button><br>
+    <button class="btn ghost" id="rsvpNo">Sorry, can't attend</button>
+  </section>
+  <footer>Made with care by <b>Little Invites</b> · Powered by Little A's Creation<br><a href="invites.html">Create your free invitation</a></footer>
+</main>
+<script src="js/firebase-config.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+let design=q.get('design')||'boy'; if(!['boy','girl','unisex'].includes(design))design='boy';
+const SAMPLES={
+ boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES'},
+ girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS'},
+ unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
+let D={...SAMPLES[design],guest:'Guest',message:'It would mean so much to have you celebrate this special day with us.',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',ceremonyTime:'At 9:00 in the morning',receptionVenue:'Reception Venue, Iloilo City',receptionTime:'At 11:00 in the morning',map:'',photo:'',music:'',dateISO:'',ninong:'Godfather One\nGodfather Two\nGodfather Three',ninang:'Godmother One\nGodmother Two\nGodmother Three'};
+function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[design];
+ document.querySelectorAll('[data-motif]').forEach(e=>e.textContent=s.motif);
+ document.querySelector('[data-seal]').textContent=s.seal;
+ document.title='Little Invites | '+({boy:'Racing Boy',girl:'Floral Girl',unisex:'Botanical Unisex'}[design]);
+ document.querySelectorAll('#picker button').forEach(b=>b.classList.toggle('on',b.dataset.d===design));}
+const picker=document.getElementById('picker');
+picker.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
+picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={guest:D.guest};D={...D,...SAMPLES[design]};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
+let target=null;
+function render(){
+ const s=SAMPLES[design];
+ document.getElementById('heroKicker').textContent=D.kicker||s.kicker;
+ document.getElementById('celebrant').textContent=D.celebrant||D.title||s.celebrant;
+ document.getElementById('subtitle').textContent=D.subtitle||s.subtitle;
+ document.getElementById('guestName').textContent=D.guest||'Guest';
+ document.getElementById('gateGuest').textContent=D.guest&&D.guest!=='Guest'?('For '+D.guest):'';
+ document.getElementById('message').textContent=D.message||'';
+ document.getElementById('ceremonyVenue').textContent=D.ceremonyVenue||D.venue||'Venue to follow';
+ document.getElementById('ceremonyTime').textContent=D.ceremonyTime||D.date||'';
+ document.getElementById('receptionVenue').textContent=D.receptionVenue||'';
+ document.getElementById('receptionTime').textContent=D.receptionTime||'';
+ document.getElementById('dress').textContent=D.dress||s.dress;
+ document.getElementById('countLabel').textContent=s.count;
+ const gifts=Array.isArray(D.gifts)?D.gifts:String(D.gifts||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+ document.getElementById('gifts').innerHTML=(gifts.length?gifts:s.gifts).map(g=>`<div class="gift reveal in">${esc(g)}</div>`).join('');
+ lines('ninong',D.ninong);lines('ninang',D.ninang);
+ document.getElementById('godSection').classList.toggle('hidden',!(D.ninong||D.ninang));
+ const map=document.getElementById('mapLink');
+ if(D.map&&/^https?:\/\//.test(D.map)){map.href=D.map;map.classList.remove('hidden')}else map.classList.add('hidden');
+ const ph=D.photo&&/^https?:\/\//.test(D.photo)?`<img class="photo" src="${esc(D.photo)}" alt="Celebrant photo">`:`<div class="photo-ph">${s.ph}</div>`;
+ document.getElementById('photoWrap').innerHTML=ph;
+ document.getElementById('photoWrap2').innerHTML=D.photo&&/^https?:\/\//.test(D.photo)?ph:'';
+ target=D.dateISO?new Date(D.dateISO):new Date(Date.now()+20*864e5);
+ if(isNaN(target))target=new Date(Date.now()+20*864e5);
+ document.getElementById('dDay').textContent=String(target.getDate()).padStart(2,'0');
+ document.getElementById('dMonth').textContent=target.toLocaleString('en',{month:'short'}).toUpperCase();
+ document.getElementById('dDow').textContent=target.toLocaleString('en',{weekday:'short'}).toUpperCase();
+}
+setInterval(()=>{if(!target)return;let ms=Math.max(0,target-Date.now());
+ const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
+ cD.textContent=d;cH.textContent=String(h).padStart(2,'0');cM.textContent=String(m).padStart(2,'0');cS.textContent=String(sec).padStart(2,'0')},1000);
+/* data: URL params (long link) then Firestore short link */
+['guest','title','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
+applyDesign();render();
+const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+if(code&&window.LI_FIREBASE){
+ fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
+ .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
+  Object.keys(f).forEach(k=>{if(f[k].stringValue)D[k]=f[k].stringValue});
+  if(D.design&&['boy','girl','unisex'].includes(D.design)&&!q.get('design'))design=D.design;
+  if(!D.celebrant&&D.title)D.celebrant=D.title;
+  applyDesign();render();
+ }).catch(()=>{});
+}
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+/* music: host URL if given, else gentle built-in chime loop (WebAudio) */
+let audio=null,ctx=null,playing=false,timer=null;
+function chime(){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+ const notes=[523.25,659.25,783.99,659.25,587.33,739.99,880,739.99];let i=0;
+ const play=()=>{if(!playing)return;const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=notes[i++%notes.length];
+  g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.4);
+  o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.4);timer=setTimeout(play,650)};
+ play()}
+function toggleMusic(force){
+ const btn=document.getElementById('musicBtn');btn.classList.remove('hidden');
+ playing=force!==undefined?force:!playing;btn.classList.toggle('spin',playing);btn.textContent=playing?'♪':'✕';
+ if(D.music&&/^https?:\/\//.test(D.music)){audio=audio||new Audio(D.music);audio.loop=true;playing?audio.play().catch(()=>{}):audio.pause()}
+ else if(playing)chime();else clearTimeout(timer);
+}
+document.getElementById('musicBtn').onclick=()=>toggleMusic();
+document.getElementById('enterBtn').onclick=()=>{
+ document.getElementById('gate').classList.add('opening');
+ setTimeout(()=>{document.getElementById('gate').classList.add('gone');document.body.classList.remove('locked');window.scrollTo(0,0);toggleMusic(true)},650);
+};
+/* RSVP Messenger */
+function rsvp(yes){const msg=yes?`Hello! This is ${D.guest||'a guest'}. I'm happy to accept the invitation to ${D.celebrant||D.title||'your event'} (${D.subtitle||''}). 🎉`
+ :`Hello! This is ${D.guest||'a guest'}. Thank you for inviting me to ${D.celebrant||D.title||'your event'}. Unfortunately I can't attend. 💛`;
+ window.open('https://m.me/littleascreation?text='+encodeURIComponent(msg),'_blank','noopener')}
+document.getElementById('rsvpYes').onclick=()=>rsvp(true);
+document.getElementById('rsvpNo').onclick=()=>rsvp(false);
+</script></body></html>

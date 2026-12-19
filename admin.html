@@ -83,7 +83,7 @@
 
                     <div class="form-grid">
 
-                        <label>Invitation design<select id="design"><option value="boy">Elegant Boy — navy & gold</option><option value="girl">Elegant Girl — blush & rose</option><option value="unisex" selected>Elegant Unisex — cream & sage</option></select></label><label>
+                        <label>Invitation design<select id="design"><option value="boy">Boy — Racing blue & checkered</option><option value="girl">Girl — Elegant floral blush</option><option value="unisex" selected>Unisex — Botanical cream & sage</option></select></label><label>
                             Guest's name
                             <input id="guest" placeholder="e.g. John" required maxlength="60">
                         </label>
@@ -114,7 +114,20 @@
                             <textarea id="message" rows="3" maxlength="240">It would mean so much to have you celebrate this special day with us.</textarea>
                         </label>
 
-                        <label class="full-width">
+                        <label>Celebrant name<input id="celebrant" placeholder="e.g. Juan Miguel" maxlength="60"></label>
+<label>Subtitle<input id="subtitle" placeholder="e.g. 1st Birthday &amp; Christening" maxlength="80"></label>
+<label>Event date &amp; time (countdown)<input id="dateISO" type="datetime-local"></label>
+<label>Ceremony venue<input id="ceremonyVenue" placeholder="e.g. St. Anne Parish Church, Molo, Iloilo City"></label>
+<label>Ceremony time<input id="ceremonyTime" placeholder="e.g. At 9:00 in the morning"></label>
+<label>Reception venue<input id="receptionVenue" placeholder="e.g. Olavera Resort, Villa Arevalo"></label>
+<label>Reception time<input id="receptionTime" placeholder="e.g. At 11:00 in the morning"></label>
+<label class="full-width">Celebrant photo link (optional, https)<input id="photo" type="url" placeholder="https://.../photo.jpg"><span class="field-hint">Paste a direct image link (Facebook photo link may not embed; use a hosted image URL).</span></label>
+<label class="full-width">Music link (optional, https mp3)<input id="music" type="url" placeholder="https://.../music.mp3"><span class="field-hint">Leave blank for the built-in gentle chime music.</span></label>
+<label class="full-width">Godfathers / Ninong (one per line)<textarea id="ninong" rows="4" placeholder="Name One&#10;Name Two"></textarea></label>
+<label class="full-width">Godmothers / Ninang (one per line)<textarea id="ninang" rows="4" placeholder="Name One&#10;Name Two"></textarea></label>
+<label class="full-width">Dress code<textarea id="dress" rows="2" maxlength="240" placeholder="e.g. Comfortable clothes; blue &amp; checkered accents welcome"></textarea></label>
+<label class="full-width">Gift ideas (one per line)<textarea id="gifts" rows="4" placeholder="Baby Bath&#10;Wipes&#10;Monetary gifts for future savings"></textarea></label>
+<label class="full-width">
                             Google Maps link (optional)
                             <input id="map" type="url" placeholder="https://maps.google.com/...">
                         </label>

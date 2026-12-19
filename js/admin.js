@@ -14,6 +14,11 @@ const PARAM_NAMES = {
     venue:   "venue",
     message: "message",
     map:     "map",
+    celebrant:"celebrant", subtitle:"subtitle", dateISO:"dateISO",
+    ceremonyVenue:"ceremonyVenue", ceremonyTime:"ceremonyTime",
+    receptionVenue:"receptionVenue", receptionTime:"receptionTime",
+    photo:"photo", music:"music", ninong:"ninong", ninang:"ninang",
+    dress:"dress", gifts:"gifts",
     phone:   "messenger"
 };
 
@@ -140,6 +145,13 @@ form.addEventListener("submit", async function (event) {
             venue:     getValue("venue"),
             message:   getValue("message"),
             map:       getValue("map"),
+            celebrant: getValue("celebrant"), subtitle: getValue("subtitle"),
+            dateISO:   getValue("dateISO"),
+            ceremonyVenue: getValue("ceremonyVenue"), ceremonyTime: getValue("ceremonyTime"),
+            receptionVenue: getValue("receptionVenue"), receptionTime: getValue("receptionTime"),
+            photo: getValue("photo"), music: getValue("music"),
+            ninong: getValue("ninong"), ninang: getValue("ninang"),
+            dress: getValue("dress"), gifts: getValue("gifts"),
             messenger: phoneDigits, phone: phoneDigits,
             design:    (document.getElementById("design")||{}).value||"unisex",
             createdAt: new Date().toISOString(),
