@@ -53,7 +53,8 @@ function setUnlocked(ids){try{localStorage.setItem('li_unlocked',JSON.stringify(
 function fields(o){const f={};Object.keys(o).forEach(k=>f[k]={stringValue:String(o[k]==null?'':o[k])});return{fields:f}}
 function unfields(d){const o={};Object.entries((d&&d.fields)||{}).forEach(([k,v])=>o[k]=v.stringValue??v.integerValue??'');return o}
 async function fs(method,path,body){
- const cfg=window.LI_FIREBASE,auth=window.LI_AUTH&&LI_AUTH.current();
+ const cfg=window.LI_FIREBASE;
+ const auth=window.LI_AUTH?(LI_AUTH.ensureFresh?await LI_AUTH.ensureFresh():LI_AUTH.current()):null;
  const res=await fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/'+path+(path.includes('?')?'&':'?')+'key='+cfg.apiKey,
   {method,headers:Object.assign({'Content-Type':'application/json'},auth?{Authorization:'Bearer '+auth.idToken}:{}),body:body?JSON.stringify(body):undefined});
  const data=await res.json().catch(()=>({}));
@@ -61,7 +62,7 @@ async function fs(method,path,body){
  return data;
 }
 async function listMine(coll){
- const auth=LI_AUTH.current();if(!auth)throw new Error('Log in first');
+ const auth=LI_AUTH.ensureFresh?await LI_AUTH.ensureFresh():LI_AUTH.current();if(!auth)throw new Error('Log in first');
  const cfg=window.LI_FIREBASE;
  const res=await fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents:runQuery?key='+cfg.apiKey,
   {method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.idToken},

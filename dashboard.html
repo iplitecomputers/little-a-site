@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little A Admin Dashboard | Little A's Creation</title>
+<meta name="description" content="Little A's Creation admin dashboard: orders, transactions and traction links.">
+<meta name="theme-color" content="#146356">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little A Admin">
+<style>
+*{box-sizing:border-box}body{font-family:Nunito,system-ui,sans-serif;margin:0;background:#fffaf4;color:#263238}
+main{max-width:980px;margin:auto;padding:18px 14px 48px}
+h1{font-size:1.55rem;margin:.2em 0}h2{margin:1.2em 0 .5em}
+.panel{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px #0001}
+button,.btn{background:#146356;color:#fff;border:0;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;margin:4px 6px 4px 0;display:inline-block;text-decoration:none;font-size:1rem}
+button.alt,.btn.alt{background:#fff;color:#146356;border:2px solid #146356}
+button.no{background:#b3261e}
+input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:12px;margin:5px 0 12px;font-size:1rem;background:#fff;color:#263238}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#146356;color:#fff;border-radius:16px;padding:16px}
+.card b{display:block;font-size:1.6rem;line-height:1.15}
+.card span{opacity:.92;font-weight:700}
+.card.gold{background:#7a5b00}.card.plum{background:#6a1b4d}
+.msg{font-weight:800}.small{font-size:.9rem;color:#455a64}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 8px;border-bottom:1px solid #e0e0e0;text-align:left;vertical-align:top}
+th{background:#eef6f3}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:.82rem;background:#fff3cd;color:#664d03}
+.badge.ok{background:#d3f8df;color:#05603a}.badge.bad{background:#fde3e3;color:#8b1a1a}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){table,thead,tbody,tr,td{display:block}thead{display:none}
+ tr{border:1px solid #e0e0e0;border-radius:14px;margin:0 0 12px;padding:8px;background:#fff}
+ td{border:0;padding:4px 6px}td::before{content:attr(data-l)": ";font-weight:800;color:#146356}}
+</style></head><body><main>
+<h1>📊 Little A Admin Dashboard</h1>
+<p>Orders, transactions kag traction links — para kay JuRiz kag Mikaii. Same admin account pwede sa duha ka phone, kag <strong>magpabilin logged in</strong> hasta mag-Logout kamo.</p>
+
+<div class="panel" id="authBox">
+ <div id="loginForm">
+  <label>Email<input id="email" type="email" autocomplete="username" placeholder="admin email"></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password"></label>
+  <button id="loginBtn">Log in</button>
+ </div>
+ <p class="msg" id="authMsg"></p>
+ <button id="logoutBtn" class="no" style="display:none">Log out</button>
+ <button id="loadBtn" class="alt" style="display:none">↻ Refresh data</button>
+</div>
+
+<div id="dash" style="display:none">
+ <h2>Summary</h2>
+ <div class="cards">
+  <div class="card gold"><b id="sumSales">₱0</b><span>Approved sales total</span></div>
+  <div class="card"><b id="sumPending">0</b><span>Pending payments</span></div>
+  <div class="card plum"><b id="sumCustom">0 / 0</b><span>Custom pending / done</span></div>
+  <div class="card"><b id="sumUnlocks">0</b><span>Premium unlocks</span></div>
+  <div class="card gold"><b id="sumTemplates">0</b><span>Saved templates</span></div>
+ </div>
+ <p>
+  <button id="csvBtn">⬇ Download transactions CSV</button>
+  <button id="copyBtn" class="alt">📋 Copy summary</button>
+  <a class="btn alt" href="payments-admin.html">✅ Approve / reject payments</a>
+ </p>
+ <p class="msg" id="msg"></p>
+
+ <h2>Orders &amp; transactions</h2>
+ <div class="filters">
+  <label>Type<select id="fType"><option value="">All</option><option value="Premium template">Premium template</option><option value="Custom design">Custom design</option></select></label>
+  <label>Status<select id="fStatus"><option value="">All</option><option>pending</option><option>pending-payment</option><option>approved</option><option>delivered</option><option>rejected</option></select></label>
+ </div>
+ <div class="panel" style="padding:8px"><table>
+  <thead><tr><th>Date</th><th>Type / item</th><th>Customer</th><th>Amount</th><th>GCash ref</th><th>Status</th></tr></thead>
+  <tbody id="rows"><tr><td>Loading…</td></tr></tbody>
+ </table></div>
+
+ <h2>Page traction</h2>
+ <div class="panel">
+  <p>Facebook followers/views/comments ara sa Meta — indi na ma-pull sang website nga wala Facebook approval, so isa ka tap lang diri:</p>
+  <p>
+   <a class="btn" target="_blank" rel="noopener" href="https://business.facebook.com/latest/insights/?asset_id=100593918028567">📈 Business Suite Insights</a>
+   <a class="btn alt" target="_blank" rel="noopener" href="https://business.facebook.com/latest/inbox/all/?asset_id=100593918028567">💬 Page inbox</a>
+   <a class="btn alt" target="_blank" rel="noopener" href="https://www.facebook.com/littleascreation">Facebook Page</a>
+  </p>
+  <p>
+   <a class="btn alt" target="_blank" rel="noopener" href="https://littleascreation.online/">🌐 Website</a>
+   <a class="btn alt" target="_blank" rel="noopener" href="templates.html">👑 Premium templates</a>
+   <a class="btn alt" target="_blank" rel="noopener" href="invites.html">💌 Free e-invitations</a>
+  </p>
+  <p class="small">Note: generated invitation links indi ma-list diri (privacy rule sang system — kada invite ma-open lang paagi sa iya link), so wala invite count nga ginapakita.</p>
+ </div>
+</div>
+
+<div class="panel">
+ <h2 style="margin-top:0">📱 Himoon icon sa phone</h2>
+ <p>Open ini nga page sa <strong>Chrome</strong> → tap <strong>⋮</strong> (ibabaw tuo) → <strong>Add to Home screen / Install app</strong> → name “Little A Admin” → Add. Isa ka tap na lang dason, kag logged in gihapon.</p>
+</div>
+</main>
+<script src="js/firebase-config.js?v=20261219c"></script>
+<script src="js/auth.js?v=20261219c"></script>
+<script src="js/templates.js?v=20261219c"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ADMINS=['iplitecomputers@gmail.com','littleascreation.iloilo@gmail.com'];
+let TX=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function listAll(coll){const d=await LI_TEMPLATES.fs('GET',coll+'?pageSize=100');
+ return (d.documents||[]).map(x=>({id:x.name.split('/').pop(),...LI_TEMPLATES.unfields(x)}))}
+function badge(st){const c=(st==='approved'||st==='delivered')?'ok':(st==='rejected'?'bad':'');
+ return '<span class="badge '+c+'">'+esc(st||'-')+'</span>'}
+function render(){
+ const ft=$('fType').value,fs2=$('fStatus').value;
+ const rows=TX.filter(r=>(!ft||r.type===ft)&&(!fs2||r.status===fs2));
+ $('rows').innerHTML=rows.map(r=>'<tr>'+
+  '<td data-l="Date">'+esc(r.dateLabel)+'</td>'+
+  '<td data-l="Item"><strong>'+esc(r.type)+'</strong><br>'+esc(r.item)+(r.occasion?'<br><small>'+esc(r.occasion)+'</small>':'')+'</td>'+
+  '<td data-l="Customer">'+esc(r.customer)+'</td>'+
+  '<td data-l="Amount">₱'+esc(r.amount)+'</td>'+
+  '<td data-l="GCash ref">'+esc(r.refNo||'-')+'</td>'+
+  '<td data-l="Status">'+badge(r.status)+'</td></tr>').join('')
+  ||'<tr><td>Wala pa transactions.</td></tr>';
+}
+async function load(){
+ $('msg').textContent='Loading…';
+ try{
+  const [pays,cus,tpls]=await Promise.all([listAll('paymentRequests'),listAll('customRequests'),
+    listAll('templates').catch(()=>[])]);
+  TX=[
+   ...pays.map(r=>({date:r.createdAt||'',type:'Premium template',item:r.templateName||r.templateId||'',
+     occasion:'',customer:r.ownerEmail||r.sender||'',amount:r.amount||'299',refNo:r.refNo||'',status:r.status||'',id:r.id})),
+   ...cus.map(r=>({date:r.createdAt||'',type:'Custom design',item:r.theme||'',
+     occasion:r.occasion||'',customer:(r.ownerEmail||'')+(r.messenger?' · '+r.messenger:''),
+     amount:r.amount||'499',refNo:r.refNo||'',status:r.status||'',id:r.id}))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  TX.forEach(r=>r.dateLabel=r.date?new Date(r.date).toLocaleString():'-');
+  const approved=TX.filter(r=>r.status==='approved'||r.status==='delivered');
+  $('sumSales').textContent='₱'+approved.reduce((s,r)=>s+(parseFloat(r.amount)||0),0).toLocaleString();
+  $('sumPending').textContent=TX.filter(r=>String(r.status).startsWith('pending')).length;
+  $('sumCustom').textContent=cus.filter(r=>String(r.status).startsWith('pending')).length+' / '+
+    cus.filter(r=>r.status==='delivered'||r.status==='approved').length;
+  $('sumUnlocks').textContent=pays.filter(r=>r.status==='approved').length;
+  $('sumTemplates').textContent=tpls.length;
+  render();
+  $('msg').textContent='✅ Updated '+new Date().toLocaleTimeString()+' · '+TX.length+' transactions';
+ }catch(e){$('msg').textContent='Cannot load: '+e.message+' (admin email lang maka-access.)'}
+}
+function showAuth(){
+ const a=LI_AUTH.current();
+ const ok=a&&ADMINS.includes((a.email||'').toLowerCase());
+ $('loginForm').style.display=a?'none':'';
+ $('logoutBtn').style.display=a?'':'none';
+ $('loadBtn').style.display=ok?'':'none';
+ $('dash').style.display=ok?'':'none';
+ $('authMsg').textContent=a?(ok?('Logged in as '+a.email+' — magpabilin logged in hasta mag-logout ka.')
+   :('Logged in as '+a.email+', pero indi admin email. Log out kag gamit admin email.')):'';
+ if(ok)load();
+}
+$('loginBtn').onclick=async()=>{try{await LI_AUTH.login($('email').value.trim(),$('password').value);showAuth()}
+ catch(e){$('authMsg').textContent=e.message}};
+$('logoutBtn').onclick=()=>{LI_AUTH.logout();TX=[];showAuth();$('authMsg').textContent='Logged out.'};
+$('loadBtn').onclick=load;
+$('fType').onchange=render;$('fStatus').onchange=render;
+$('csvBtn').onclick=()=>{
+ const head=['Date','Type','Item','Occasion','Customer','Amount PHP','GCash ref','Status','Request ID'];
+ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const csv=[head.join(',')].concat(TX.map(r=>[r.date,r.type,r.item,r.occasion,r.customer,r.amount,r.refNo,r.status,r.id].map(q).join(','))).join('\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='little-a-transactions-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('copyBtn').onclick=async()=>{
+ const txt=['Little A Admin summary — '+new Date().toLocaleString(),
+  'Approved sales: '+$('sumSales').textContent,
+  'Pending payments: '+$('sumPending').textContent,
+  'Custom pending/done: '+$('sumCustom').textContent,
+  'Premium unlocks: '+$('sumUnlocks').textContent,
+  'Saved templates: '+$('sumTemplates').textContent,
+  'Total transactions: '+TX.length].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('msg').textContent='📋 Summary copied.'}
+ catch(e){prompt('Copy summary:',txt)}
+};
+showAuth();
+</script></body></html>

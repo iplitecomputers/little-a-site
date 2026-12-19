@@ -3,7 +3,32 @@
 (function(){
 const KEY="li_auth";
 function cfg(){return window.LI_FIREBASE||{}}
-function current(){try{const a=JSON.parse(sessionStorage.getItem(KEY)||"null");if(a&&a.expiresAt>Date.now())return a}catch(e){}return null}
+function stored(){try{return JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||"null")}catch(e){return null}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){} try{sessionStorage.removeItem(KEY)}catch(e){}}
+/* Persistent login (JuRiz 2026-12-19): localStorage + refresh token, so the
+   same admin account stays logged in on both phones until explicit logout.
+   No password is ever stored. */
+function current(){const a=stored();if(a&&(a.expiresAt>Date.now()||a.refreshToken))return a;return null}
+let refreshing=null;
+async function ensureFresh(){
+  const a=stored(); if(!a) return null;
+  if(a.expiresAt>Date.now()) return a;
+  if(!a.refreshToken) return null;
+  if(refreshing) return refreshing;
+  refreshing=(async()=>{
+    const c=cfg();
+    const res=await fetch("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(c.apiKey),
+      {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+       body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.refreshToken)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data.id_token){ try{localStorage.removeItem(KEY)}catch(e){} return null; }
+    const auth={idToken:data.id_token,refreshToken:data.refresh_token||a.refreshToken,
+      uid:data.user_id||a.uid,email:a.email,
+      expiresAt:Date.now()+((parseInt(data.expires_in||"3600",10)-60)*1000)};
+    save(auth); return auth;
+  })();
+  try{return await refreshing}finally{refreshing=null}
+}
 async function call(endpoint,email,password){
   const c=cfg(); if(!c.apiKey) throw new Error("Firebase is not configured yet.");
   const res=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+endpoint+"?key="+encodeURIComponent(c.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
@@ -22,14 +47,15 @@ async function call(endpoint,email,password){
     };
     throw new Error(friendly[code]||("Sign-in failed ("+code+"). Please try again."));
   }
-  const auth={idToken:data.idToken,uid:data.localId,email:data.email||email,expiresAt:Date.now()+((parseInt(data.expiresIn||"3600",10)-60)*1000)};
-  sessionStorage.setItem(KEY,JSON.stringify(auth));
+  const auth={idToken:data.idToken,refreshToken:data.refreshToken||"",uid:data.localId,email:data.email||email,expiresAt:Date.now()+((parseInt(data.expiresIn||"3600",10)-60)*1000)};
+  save(auth);
   return auth;
 }
 window.LI_AUTH={
   current,
   signup:(e,p)=>call("signUp",e,p),
   login:(e,p)=>call("signInWithPassword",e,p),
-  logout:()=>sessionStorage.removeItem(KEY)
+  ensureFresh,
+  logout:()=>{try{localStorage.removeItem(KEY)}catch(e){} try{sessionStorage.removeItem(KEY)}catch(e){}}
 };
 })();

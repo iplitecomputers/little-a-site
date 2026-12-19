@@ -27,11 +27,11 @@ img.proof{max-width:320px;width:100%;border-radius:12px}.msg{font-weight:800}</s
 <p>Admin only — log in with the Little A's Creation admin email. Verify the GCash payment in your GCash app first (amount + reference), then Approve to unlock.</p>
 <div class="panel" id="authBox"><label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
 <button id="loginBtn">Log in</button><p class="msg" id="authMsg"></p></div>
-<button id="loadBtn">Load requests</button><p class="msg" id="msg"></p>
+<button id="loadBtn">Load requests</button> <button id="logoutBtn" class="no">Log out</button> <a href="dashboard.html"><button type="button">📊 Dashboard</button></a><p class="msg" id="msg"></p>
 <h2>Template payments</h2><div id="pays"></div>
 <h2>Custom design requests (24h)</h2><div id="cus"></div>
 </main>
-<script src="js/firebase-config.js?v=20261219b"></script><script src="js/auth.js?v=20261219b"></script><script src="js/templates.js?v=20261219b"></script>
+<script src="js/firebase-config.js?v=20261219c"></script><script src="js/auth.js?v=20261219c"></script><script src="js/templates.js?v=20261219c"></script>
 <script>
 const $=id=>document.getElementById(id);
 async function listAll(coll){const d=await LI_TEMPLATES.fs('GET',coll+'?pageSize=100');
@@ -57,5 +57,5 @@ async function load(){try{const p=await listAll('paymentRequests'),c=await listA
  $('cus').innerHTML=c.sort((a,b)=>(a.dueAt||'').localeCompare(b.dueAt||'')).map(r=>card(r,'custom')).join('')||'<p>None.</p>';
 }catch(e){$('msg').textContent='Cannot load: '+e.message+' (Firestore rules for paymentRequests/customRequests may not be published yet, or this email is not an admin.)'}}
 $('loginBtn').onclick=async()=>{try{await LI_AUTH.login($('email').value.trim(),$('password').value);$('authMsg').textContent='Logged in.';load()}catch(e){$('authMsg').textContent=e.message}};
-$('loadBtn').onclick=load;if(LI_AUTH.current())load();
+$('loadBtn').onclick=load;$('logoutBtn').onclick=()=>{LI_AUTH.logout();$('authMsg').textContent='Logged out.';$('pays').innerHTML='';$('cus').innerHTML=''};if(LI_AUTH.current()){$('authMsg').textContent='Logged in as '+(LI_AUTH.current().email||'')+' — magpabilin logged in hasta mag-logout ka.';load()}
 </script></body></html>
