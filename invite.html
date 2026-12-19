@@ -156,7 +156,7 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
     <h2 class="big-head" style="text-transform:none">The Countdown</h2>
     <p style="letter-spacing:.3em;font-weight:800;color:var(--dark)" id="countLabel">START YOUR ENGINES</p>
     <div class="count"><div><b id="cD">0</b><small>DAYS</small></div><div><b id="cH">0</b><small>HOURS</small></div><div><b id="cM">0</b><small>MINUTES</small></div><div><b id="cS">0</b><small>SECONDS</small></div></div>
-    <p class="see">see you there!</p>
+    <p class="see" id="seeLine">see you there!</p>
     <div id="photoWrap2"></div>
   </section>
   <div class="checker"></div>
@@ -173,15 +173,21 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
 const q=new URLSearchParams(location.search);
 let design=q.get('design')||'boy'; if(!['boy','girl','unisex','gold'].includes(design))design='boy';
 const SAMPLES={
- boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES'},
- girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS'},
- unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'},
- gold:{celebrant:'Isabella Marie',subtitle:'Christening',kicker:'With grateful hearts, we celebrate',motif:'✨',seal:'✦',ph:'✦',dress:'White and gold attire is warmly encouraged.',gifts:['Monetary gifts','Baby Essentials','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
+ boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES',see:'See you at the finish line!'},
+ girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS',see:'See you among the blooms!'},
+ unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE LEAVES',see:'See you in the garden!'},
+ gold:{celebrant:'Isabella Marie',subtitle:'Christening',kicker:'With grateful hearts, we celebrate',motif:'✨',seal:'✦',ph:'✦',dress:'White and gold attire is warmly encouraged.',gifts:['Monetary gifts','Baby Essentials','Monetary gifts for future savings'],count:'COUNTING THE GOLDEN DAYS',see:'We look forward to celebrating with you.'}};
 const OCC={
- christening:{subtitle:'Christening',kicker:null,ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
- birthday:{subtitle:'Birthday Party',kicker:"Let's party and celebrate",ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
- wedding:{subtitle:'Wedding Day',kicker:'Together with their families',ceremonyLabel:'CEREMONY',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:false,giftHead:'Wishes & Gifts',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false},
- other:{subtitle:'Special Occasion',kicker:'Join us as we celebrate',ceremonyLabel:'EVENT VENUE',ceremonyVenue:'Event Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false}};
+ christening:{subtitle:'Christening',ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
+ birthday:{subtitle:'Birthday Party',ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
+ wedding:{subtitle:'Wedding Day',ceremonyLabel:'CEREMONY',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',church:true,reception:true,godparents:false,giftHead:'Wishes & Gifts',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false},
+ other:{subtitle:'Special Occasion',ceremonyLabel:'EVENT VENUE',ceremonyVenue:'Event Venue, Iloilo City',church:false,reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is all that we request, but if you desire to give, please consider:',sampleGifts:false}};
+const KICKERS={
+ boy:{christening:"Race on over and let's celebrate",birthday:"Race on over — let's party!",wedding:'Race on over to celebrate love',other:"Race on over and let's celebrate"},
+ girl:{christening:'Bloom with us in blessing and joy',birthday:"Bloom with us and let's party!",wedding:'Bloom with us as love blossoms',other:'Bloom with us as we celebrate'},
+ unisex:{christening:'Grow with us in blessing and joy',birthday:"Grow with us and let's party!",wedding:'Grow with us as love takes root',other:'Grow with us as we celebrate'},
+ gold:{christening:'With grateful hearts, we celebrate',birthday:"In golden style, let's celebrate",wedding:'With joyful hearts, we celebrate love',other:'With grateful hearts, we celebrate'}};
+function kickerFor(){return (KICKERS[design]||KICKERS.boy)[occasionOf(D)]||SAMPLES[design].kicker}
 function occasionOf(d){if(d.occasion&&OCC[d.occasion])return d.occasion;
  if(d.ninong||d.ninang||/christen/i.test(d.subtitle||''))return 'christening';
  if(/wedding/i.test(d.subtitle||''))return 'wedding';
@@ -190,7 +196,7 @@ function occasionOf(d){if(d.occasion&&OCC[d.occasion])return d.occasion;
 let D={...SAMPLES[design],guest:'Guest',message:'It would mean so much to have you celebrate this special day with us.',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',ceremonyTime:'At 9:00 in the morning',receptionVenue:'Reception Venue, Iloilo City',receptionTime:'At 11:00 in the morning',map:'',photo:'',music:'',dateISO:'',ninong:'Godfather One\nGodfather Two\nGodfather Three',ninang:'Godmother One\nGodmother Two\nGodmother Three'};
 /* occasion sample defaults (only before real data overrides below) */
 if(q.get('occasion')&&OCC[q.get('occasion')]){const o=OCC[q.get('occasion')];D.occasion=q.get('occasion');
- D.subtitle=o.subtitle;if(o.kicker)D.kicker=o.kicker;D.ceremonyVenue=o.ceremonyVenue;
+ D.subtitle=o.subtitle;D.ceremonyVenue=o.ceremonyVenue;
  if(!o.reception){D.receptionVenue='';D.receptionTime=''}
  if(!o.godparents){D.ninong='';D.ninang=''}
  if(!o.sampleGifts)D.gifts='';}
@@ -205,13 +211,13 @@ const picker=document.getElementById('picker');
 const isGeneratedLink=q.has('i')||q.has('guest')||q.has('celebrant')||q.has('title')||q.get('preview')==='local';
 if(!isGeneratedLink)picker.style.display='';
 picker.innerHTML=['boy','girl','unisex','gold'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
-picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,kicker:D.kicker,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
+picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 let target=null;
 function render(){
  const s=SAMPLES[design];
- document.getElementById('heroKicker').textContent=D.kicker||s.kicker;
+ document.getElementById('heroKicker').textContent=kickerFor();
  document.getElementById('celebrant').textContent=D.celebrant||D.title||s.celebrant;
  const occ0=occasionOf(D);
  let subText=D.subtitle||s.subtitle;
@@ -236,6 +242,7 @@ function render(){
  document.getElementById('receptionCard').classList.toggle('hidden',!(o.reception&&(D.receptionVenue||D.receptionTime)));
  document.getElementById('dress').textContent=D.dress||s.dress;
  document.getElementById('countLabel').textContent=s.count;
+ document.getElementById('seeLine').textContent=s.see||'see you there!';
  const gifts=Array.isArray(D.gifts)?D.gifts:String(D.gifts||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
  const showGifts=gifts.length?gifts:(o.sampleGifts?s.gifts:[]);
  document.getElementById('giftHead').textContent=o.giftHead;
