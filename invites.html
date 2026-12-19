@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Invites | Free E-Invitations by Little A's Creation</title>
-<meta name="description" content="Create a free elegant e-invitation — boy, girl, or unisex design. Sign up, add your event details, share one link, guests RSVP in a tap.">
+<meta name="description" content="Create a free elegant e-invitation — boy, girl, unisex, or elegant gold & white design. Sign up, add your event details, share one link, guests RSVP in a tap.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Nunito,sans-serif;color:#3d2430;background:linear-gradient(160deg,#fff7ee,#ffeef5)}
@@ -16,6 +16,7 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(2.2rem,6vw,3.6rem);color
 .mini::after{content:"";position:absolute;inset:auto 0 0 0;height:52%;clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%)}
 .boy{background:#fff}.boy h2{color:#16294d}.boy .mini{background:radial-gradient(ellipse at 50% 0%,#2b4a7d,#0c1830);color:#f3d27a;border:2px solid #c9a227;border-radius:6px}.boy .mini::after{background:linear-gradient(145deg,#24406e,#13294f);outline:2px solid rgba(201,162,39,.7);outline-offset:-8px}
 .girl{background:#fff}.girl h2{color:#9d2c5a;font-family:"Great Vibes",cursive;font-size:2.2rem;font-weight:400}.girl .mini{background:linear-gradient(160deg,#fff0f6,#ffd9e8);color:#b03a6b;border:3px double #e87aa8;border-radius:30px}.girl .mini::after{background:linear-gradient(145deg,#ffd9e8,#f79ec2)}
+.gold{background:#fff}.gold h2{color:#8a6d1f;font-family:"Cormorant Garamond",serif;font-size:1.9rem;letter-spacing:.04em}.gold .mini{background:linear-gradient(170deg,#ffffff,#f7ecd2);color:#b8860b;border:2px solid #c9a227;border-radius:70px 70px 16px 16px;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 7px #e3c878}.gold .mini::after{background:linear-gradient(145deg,#fdf6e3,#ecd9a8)}
 .unisex{background:#fff}.unisex h2{color:#46543f;font-family:"Cormorant Garamond",serif;font-size:1.9rem}.unisex .mini{background:linear-gradient(170deg,#fbf7ec,#dfe8d4);color:#5a6b57;border:1.5px solid #8fa984;border-radius:70px 70px 16px 16px}.unisex .mini::after{background:linear-gradient(145deg,#dfe8d4,#b7c8ab)}
 .preview{display:inline-block;margin-top:10px;font-weight:800;text-decoration:underline}
 .btn{display:inline-block;background:#9d2c5a;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:800;cursor:pointer;text-decoration:none;font-size:1rem}
@@ -43,6 +44,7 @@ footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
   <div class="designs">
     <div class="card boy"><div class="mini">🏎️</div><h2>Racing Boy</h2><p>Blue &amp; checkered racing style — envelope, event guide, countdown &amp; RSVP.</p><a class="preview" href="invite.html?design=boy">👁 Preview</a> · <a class="preview" href="admin.html?design=boy">Use this design →</a></div>
     <div class="card girl"><div class="mini">🌸</div><h2>Floral Girl</h2><p>Elegant blush floral script — envelope, event guide, countdown &amp; RSVP.</p><a class="preview" href="invite.html?design=girl">👁 Preview</a> · <a class="preview" href="admin.html?design=girl">Use this design →</a></div>
+    <div class="card gold"><div class="mini">✦</div><h2>Elegant Gold &amp; White</h2><p>Classic white with gold foil touches — perfect for weddings, christenings &amp; formal celebrations.</p><a class="preview" href="invite.html?design=gold">👁 Preview</a> · <a class="preview" href="admin.html?design=gold">Use this design →</a></div>
     <div class="card unisex"><div class="mini">🌿</div><h2>Botanical Unisex</h2><p>Cream &amp; sage botanical — for any celebration, with countdown &amp; RSVP.</p><a class="preview" href="invite.html?design=unisex">👁 Preview</a> · <a class="preview" href="admin.html?design=unisex">Use this design →</a></div>
   </div>
   <div class="auth" id="authBox">
@@ -61,7 +63,7 @@ footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
 </main>
 <script src="js/firebase-config.js"></script><script src="js/auth.js"></script>
 <script>
-const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex"].includes(q.get("design"))?q.get("design"):"unisex";
+const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex","gold"].includes(q.get("design"))?q.get("design"):"unisex";
 if(code){
   document.getElementById("guestView").classList.remove("hidden");
   document.getElementById("openInvite").href="invite.html?i="+encodeURIComponent(code)+"&design="+design;

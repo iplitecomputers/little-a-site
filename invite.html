@@ -9,11 +9,13 @@
 body.locked{overflow:hidden}
 :root{--main:#4aa8dd;--dark:#2b7fb8;--soft:#e8f6fd;--accent:#666;--display:'Baloo 2',cursive;--script:'Baloo 2',cursive}
 body[data-design=girl]{--main:#d95d93;--dark:#a83a6b;--soft:#fff0f6;--accent:#e8a2bf;--display:'Cormorant Garamond',serif;--script:'Great Vibes',cursive;background:linear-gradient(180deg,#fff7fa,#ffeef5)}
+body[data-design=gold]{--main:#b8860b;--dark:#8a6d1f;--soft:#f7ecd2;--accent:#c9a227;--display:'Cormorant Garamond',serif;--script:'Great Vibes',cursive;background:linear-gradient(180deg,#ffffff,#fdf8ec)}
 body[data-design=unisex]{--main:#6d8563;--dark:#46543f;--soft:#eef2e6;--accent:#a98f4e;--display:'Cormorant Garamond',serif;--script:'Cormorant Garamond',serif;background:linear-gradient(180deg,#fbf7ec,#f1f4e9)}
 /* gate */
 #gate{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .7s,visibility .7s}
 body[data-design=girl] #gate{background:radial-gradient(circle at 15% 15%,#ffd6e8,transparent 40%),radial-gradient(circle at 85% 85%,#ffe3ee,transparent 40%),#fff7fa}
 body[data-design=unisex] #gate{background:radial-gradient(ellipse at 15% 0,#dfe8d4,transparent 50%),#fbf7ec}
+body[data-design=gold] #gate{background:radial-gradient(circle at 50% 0,#f7ecd2,transparent 55%),radial-gradient(circle at 85% 90%,#f3e3ba,transparent 40%),#ffffff}
 #gate.gone{opacity:0;visibility:hidden;pointer-events:none}
 .gate-kicker{font-family:var(--script);font-size:clamp(2rem,8vw,3rem);color:var(--dark);margin:0}
 body[data-design=boy] .gate-kicker{font-style:italic}
@@ -22,19 +24,23 @@ body[data-design=boy] .gate-kicker{font-style:italic}
 .env-body{position:absolute;inset:0;background:linear-gradient(150deg,#bfe6f7,#8fd0f0);border-radius:14px;overflow:hidden}
 body[data-design=girl] .env-body{background:linear-gradient(150deg,#ffd9e8,#f79ec2)}
 body[data-design=unisex] .env-body{background:linear-gradient(150deg,#dfe8d4,#b7c8ab)}
+body[data-design=gold] .env-body{background:linear-gradient(150deg,#ffffff,#f3e3ba);border:2px solid #c9a227;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 8px #e3c878}
 .env-body:before,.env-body:after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.5%,rgba(255,255,255,.55) 50%,transparent 50.5%),linear-gradient(to top left,transparent 49.5%,rgba(255,255,255,.55) 50%,transparent 50.5%)}
 .env-flap{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(180deg,#d9f1fc,#a5dcf5);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
 body[data-design=girl] .env-flap{background:linear-gradient(180deg,#ffe9f2,#f9b8d2)}
 body[data-design=unisex] .env-flap{background:linear-gradient(180deg,#eef3e4,#c4d4b8)}
+body[data-design=gold] .env-flap{background:linear-gradient(180deg,#fdf6e3,#ecd9a8)}
 #gate.opening .env-flap{transform:rotateX(180deg)}
 .seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:2rem;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2}
 body[data-design=boy] .seal{background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/22px 22px;border:4px solid #fff}
+body[data-design=gold] .seal{background:radial-gradient(circle,#fdf6e3,#e3c878);border:2px solid #c9a227;color:#8a6d1f}
 body[data-design=boy] .seal span{background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
 .motif{position:absolute;font-size:1.7rem;animation:wiggle 2.4s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 #enterBtn{background:linear-gradient(180deg,#7ccdf2,#4aa8dd);color:#fff;border:3px solid #bfe6f7;border-radius:18px;padding:14px 74px;font-family:var(--display);font-size:1.7rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(74,168,221,.4)}
 body[data-design=girl] #enterBtn{background:linear-gradient(180deg,#f2a4c4,#d95d93);border-color:#ffd6e8;border-radius:999px}
 body[data-design=unisex] #enterBtn{background:linear-gradient(180deg,#8fa984,#5a6b57);border-color:#dfe8d4;border-radius:999px}
+body[data-design=gold] #enterBtn{background:linear-gradient(180deg,#e3c878,#b8860b);border-color:#f7ecd2;border-radius:999px;letter-spacing:.06em}
 .gate-guest{font-weight:800;color:var(--dark)}
 /* layout */
 main{max-width:560px;margin:0 auto;padding:0 18px 60px}
@@ -44,21 +50,26 @@ section{padding:44px 0 10px;text-align:center}
 .checker{height:26px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/26px 26px;border-block:2px solid #222}
 body[data-design=girl] .checker{background:radial-gradient(circle at 13px -4px,transparent 12px,#f2a4c4 13px);background-size:26px 16px;height:16px;border:0}
 body[data-design=unisex] .checker{background:linear-gradient(90deg,transparent,#8fa984,#cdbb8a,#8fa984,transparent);height:3px;border:0}
+body[data-design=gold] .checker{background:linear-gradient(90deg,transparent,#c9a227 30%,#e3c878 50%,#c9a227 70%,transparent);height:2px;border:0;position:relative}
+body[data-design=gold] .checker:after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf6;color:#b8860b;padding:0 10px;font-size:.9rem}
 .hero-kicker{font-family:var(--script);font-size:clamp(1.9rem,7vw,2.6rem);margin:26px 0 0;color:#444}
-body[data-design=girl] .hero-kicker,body[data-design=unisex] .hero-kicker{color:var(--dark)}
+body[data-design=girl] .hero-kicker,body[data-design=unisex] .hero-kicker,body[data-design=gold] .hero-kicker{color:var(--dark)}
 .hero-name{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,12vw,4.4rem);line-height:1.02;margin:6px 0;color:var(--main);text-transform:uppercase}
 body[data-design=boy] .hero-name{font-style:italic;color:#5db6e8;text-shadow:3px 3px 0 #2b7fb8,-1px -1px 0 #2b7fb8}
 body[data-design=girl] .hero-name{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:var(--dark)}
+body[data-design=gold] .hero-name{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:#8a6d1f}
 .hero-sub{font-family:var(--display);font-size:clamp(1.2rem,5vw,1.7rem);letter-spacing:.08em;text-transform:uppercase;color:#444;margin:8px 0}
 .photo{width:min(420px,92%);aspect-ratio:4/5;object-fit:cover;border-radius:22px;margin:22px auto 6px;display:block;box-shadow:0 18px 36px rgba(0,0,0,.2)}
 body[data-design=boy] .photo{border:6px solid #fff;outline:3px dashed #999}
 body[data-design=girl] .photo{border:5px double var(--accent);border-radius:200px 200px 24px 24px}
 body[data-design=unisex] .photo{border:2px solid #8fa984;border-radius:200px 200px 18px 18px}
+body[data-design=gold] .photo{border:3px double #c9a227;outline:1px solid #e3c878;outline-offset:6px;border-radius:200px 200px 18px 18px}
 .photo-ph{width:min(420px,92%);aspect-ratio:4/3;margin:22px auto;border-radius:22px;display:grid;place-items:center;font-size:4.5rem;background:var(--soft);border:3px dashed var(--main)}
 .big-head{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,11vw,4rem);line-height:1.05;text-transform:uppercase;margin:10px 0;color:#777}
 body[data-design=boy] .big-head{color:#8a8a8a;-webkit-text-stroke:2px #666;text-shadow:2px 2px 0 #ddd}
 body[data-design=girl] .big-head{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:var(--dark)}
 body[data-design=unisex] .big-head{color:var(--dark);letter-spacing:.06em}
+body[data-design=gold] .big-head{font-family:'Great Vibes',cursive;text-transform:none;font-weight:400;color:#8a6d1f}
 .msg{font-size:1.08rem;line-height:1.65;max-width:440px;margin:12px auto}
 .date-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;border:2px solid var(--main);max-width:440px;margin:18px auto;background:#fff}
 .date-grid div{padding:12px 6px}.date-grid div+div{border-left:2px solid var(--main)}
@@ -67,7 +78,8 @@ body[data-design=unisex] .big-head{color:var(--dark);letter-spacing:.06em}
 .card{background:#fff;border:2px solid var(--soft);border-radius:20px;padding:24px 18px;margin:16px auto;max-width:460px;box-shadow:0 10px 26px rgba(0,0,0,.07)}
 body[data-design=boy] .card{border:3px dashed #bbb}
 .venue{font-family:var(--display);font-size:clamp(1.6rem,7vw,2.3rem);font-weight:800;color:var(--main);line-height:1.15;margin:6px 0}
-body[data-design=girl] .venue,body[data-design=unisex] .venue{color:var(--dark)}
+body[data-design=girl] .venue,body[data-design=unisex] .venue,body[data-design=gold] .venue{color:var(--dark)}
+body[data-design=gold] .card{border:1.5px solid #e3c878;box-shadow:0 10px 26px rgba(184,134,11,.12)}
 .time{font-family:var(--display);font-size:1.25rem;text-transform:uppercase;letter-spacing:.06em}
 .btn{display:inline-block;background:var(--main);color:#fff;text-decoration:none;font-weight:800;padding:13px 34px;border-radius:999px;margin-top:14px;box-shadow:0 8px 18px rgba(0,0,0,.18);border:0;cursor:pointer;font-size:1rem}
 body[data-design=boy] .btn{border-radius:14px}
@@ -75,10 +87,11 @@ body[data-design=boy] .btn{border-radius:14px}
 .god-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;margin:16px auto;text-align:center}
 .god-grid h3{font-family:var(--display);color:var(--dark);letter-spacing:.15em;margin:0 0 10px}
 .god-grid p{margin:5px 0;font-weight:700;color:var(--main);font-size:.95rem}
-body[data-design=girl] .god-grid p,body[data-design=unisex] .god-grid p{color:#555}
+body[data-design=girl] .god-grid p,body[data-design=unisex] .god-grid p,body[data-design=gold] .god-grid p{color:#555}
 .gift{border:3px dashed #bbb;border-radius:16px;padding:20px;margin:14px auto;max-width:420px;font-family:var(--display);font-size:1.55rem;font-weight:800;color:var(--main);background:#fff}
 body[data-design=girl] .gift{border:2px solid var(--accent);color:var(--dark);border-radius:24px}
 body[data-design=unisex] .gift{border:1.5px solid #8fa984;color:var(--dark)}
+body[data-design=gold] .gift{border:1.5px solid #c9a227;color:#8a6d1f;background:linear-gradient(180deg,#fff,#fdf8ec)}
 .count{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--main);max-width:460px;margin:16px auto;background:#fff}
 .count div{padding:14px 2px}.count b{font-family:var(--display);font-size:1.8rem;color:var(--dark);display:block}
 .count small{letter-spacing:.18em;font-weight:800;font-size:.62rem}
@@ -158,11 +171,12 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
 <script src="js/firebase-config.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
-let design=q.get('design')||'boy'; if(!['boy','girl','unisex'].includes(design))design='boy';
+let design=q.get('design')||'boy'; if(!['boy','girl','unisex','gold'].includes(design))design='boy';
 const SAMPLES={
  boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES'},
  girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS'},
- unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
+ unisex:{celebrant:'Alex Jordan',subtitle:'Birthday & Christening',kicker:'Grow with us as we celebrate',motif:'🌿',seal:'🌿',ph:'🌿',dress:'Earth tones and comfortable clothes are welcome.',gifts:['Baby Essentials','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE DAYS'},
+ gold:{celebrant:'Isabella Marie',subtitle:'Christening',kicker:'With grateful hearts, we celebrate',motif:'✨',seal:'✦',ph:'✦',dress:'White and gold attire is warmly encouraged.',gifts:['Monetary gifts','Baby Essentials','Monetary gifts for future savings'],count:'COUNTING THE DAYS'}};
 const OCC={
  christening:{subtitle:'Christening',kicker:null,ceremonyLabel:'CHRISTENING',ceremonyVenue:'St. Anne Parish Church, Molo, Iloilo City',reception:true,godparents:true,giftHead:'Gift Ideas',giftIntro:'Your prayers and presence are all that we request, but if you desire to give, please consider:',sampleGifts:true},
  birthday:{subtitle:'Birthday Party',kicker:"Let's party and celebrate",ceremonyLabel:'PARTY VENUE',ceremonyVenue:'Party Venue, Iloilo City',reception:false,godparents:false,giftHead:'Gift Ideas',giftIntro:'Your presence is the best gift, but if you desire to give, please consider:',sampleGifts:true},
@@ -183,10 +197,10 @@ if(q.get('occasion')&&OCC[q.get('occasion')]){const o=OCC[q.get('occasion')];D.o
 function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[design];
  document.querySelectorAll('[data-motif]').forEach(e=>e.textContent=s.motif);
  document.querySelector('[data-seal]').textContent=s.seal;
- document.title='Little Invites | '+({boy:'Racing Boy',girl:'Floral Girl',unisex:'Botanical Unisex'}[design]);
+ document.title='Little Invites | '+({boy:'Racing Boy',girl:'Floral Girl',unisex:'Botanical Unisex',gold:'Elegant Gold & White'}[design]);
  document.querySelectorAll('#picker button').forEach(b=>b.classList.toggle('on',b.dataset.d===design));}
 const picker=document.getElementById('picker');
-picker.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
+picker.innerHTML=['boy','girl','unisex','gold'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
 picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,kicker:D.kicker,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
@@ -242,7 +256,7 @@ if(code&&window.LI_FIREBASE){
  fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
  .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
   Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
-  if(D.design&&['boy','girl','unisex'].includes(D.design)&&!q.get('design'))design=D.design;
+  if(D.design&&['boy','girl','unisex','gold'].includes(D.design)&&!q.get('design'))design=D.design;
   if(!D.celebrant&&D.title)D.celebrant=D.title;
   applyDesign();render();
  }).catch(()=>{});

@@ -85,6 +85,9 @@ function applyOccasion() {
     ph("gifts", o.giftsPh);
     document.querySelectorAll(".christening-only").forEach(el =>
         el.classList.toggle("hidden", !o.godparents));
+    // Weddings default to the Elegant Gold & White motif unless the host picked a design
+    const dsel = document.getElementById("design");
+    if (dsel && occasion() === "wedding" && !dsel.dataset.touched) dsel.value = "gold";
     ["receptionVenueWrap","receptionTimeWrap"].forEach(id => {
         const el=document.getElementById(id);
         if(el) el.classList.toggle("hidden", !o.reception);
@@ -408,6 +411,8 @@ urlInput.addEventListener("focus", function () { urlInput.select(); });
   const sel = document.getElementById("occasion");
   if (sel && OCCASIONS[occ]) sel.value = occ;
   if (sel) sel.addEventListener("change", applyOccasion);
+  const dsel = document.getElementById("design");
+  if (dsel) dsel.addEventListener("change", () => dsel.dataset.touched = "1");
   applyOccasion();
   wirePhotoUpload();
 })();
@@ -416,7 +421,7 @@ urlInput.addEventListener("focus", function () { urlInput.select(); });
 (function(){
   const q=new URLSearchParams(location.search), d=q.get("design");
   const sel=document.getElementById("design");
-  if(sel&&["boy","girl","unisex"].includes(d)) sel.value=d;
+  if(sel&&["boy","girl","unisex","gold"].includes(d)){sel.value=d;sel.dataset.touched="1"}
   const card=document.getElementById("createCard"), formEl=document.getElementById("authForm"),
         msg=document.getElementById("authMsg"), user=document.getElementById("authUser");
   function render(){
