@@ -14,7 +14,7 @@ const PARAM_NAMES = {
     venue:   "venue",
     message: "message",
     map:     "map",
-    phone:   "phone"
+    phone:   "messenger"
 };
 
 const form         = document.getElementById("inviteForm");
@@ -34,10 +34,7 @@ function getValue(id) {
     if (!field) return "";
     const value = field.value.trim();
 
-    // WhatsApp numbers: digits only, drop a leading 00
-    if (id === "phone") {
-        return value.replace(/\D/g, "").replace(/^00/, "");
-    }
+    if (id === "phone") return "https://m.me/littleascreation";
     return value;
 }
 
@@ -131,14 +128,7 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if(!window.LI_AUTH||!LI_AUTH.current()){alert("Please sign up or log in first to create an invitation.");document.getElementById("authCard").scrollIntoView({behavior:"smooth"});return;}
 
-    const phoneField = document.getElementById("phone");
-    const phoneDigits = getValue("phone");
-    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
-        phoneField.setCustomValidity("Please enter the number with country code, digits only.");
-        phoneField.reportValidity();
-        return;
-    }
-    phoneField.setCustomValidity("");
+    const phoneDigits = "https://m.me/littleascreation";
 
     let finalUrl;
 
@@ -150,7 +140,7 @@ form.addEventListener("submit", async function (event) {
             venue:     getValue("venue"),
             message:   getValue("message"),
             map:       getValue("map"),
-            phone:     phoneDigits,
+            messenger: phoneDigits, phone: phoneDigits,
             design:    (document.getElementById("design")||{}).value||"unisex",
             createdAt: new Date().toISOString(),
             ownerUid: (window.LI_AUTH&&LI_AUTH.current()||{}).uid||"",

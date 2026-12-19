@@ -1,10 +1,10 @@
 // =========================================================
-// LITTLE INVITES — RSVP via WhatsApp
+// LITTLE INVITES — RSVP via Facebook Messenger
 // Handles "Accept invitation" and "Sorry, can't attend".
 // Works alongside js/main.js (it reads the guest name and
 // event title from the page, so it does not depend on how
 // main.js reads the URL).
-// The host's number comes from the ?phone= link parameter.
+// Guest replies go to https://m.me/littleascreation
 // =========================================================
 
 (function () {
@@ -91,12 +91,12 @@
                     '<span class="rsvp-count" id="rsvpCount" aria-live="polite">1</span>' +
                     '<button type="button" class="rsvp-step" data-step="1" aria-label="More guests">+</button>' +
                 '</div>' +
-                '<button type="button" class="rsvp-send rsvp-send-yes">Send reply on WhatsApp</button>';
+                '<button type="button" class="rsvp-send rsvp-send-yes">Send reply on Messenger</button>';
         } else {
             html =
                 '<h3 id="rsvpTitle">We\'ll miss you 💛</h3>' +
                 '<p>Let the host know you can\'t make it?</p>' +
-                '<button type="button" class="rsvp-send rsvp-send-no">Send reply on WhatsApp</button>';
+                '<button type="button" class="rsvp-send rsvp-send-no">Send reply on Messenger</button>';
         }
 
         body().innerHTML = html;
@@ -131,17 +131,14 @@
     function showNoHost() {
         body().innerHTML =
             '<h3 id="rsvpTitle">Reply not sent</h3>' +
-            '<p>This invitation has no host WhatsApp number, so there is nowhere to send your reply. ' +
+            '<p>Messenger link unavailable. ' +
             'Please contact the host directly.</p>' +
             '<button type="button" class="rsvp-send rsvp-send-done">Close</button>';
         body().querySelector(".rsvp-send-done").addEventListener("click", closeModal);
     }
 
     function sendReply() {
-        var phone = hostPhone();
-        if (!phone) { showNoHost(); return; }
-
-        var url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(buildMessage());
+        var url = "https://m.me/littleascreation?text=" + encodeURIComponent(buildMessage());
         var opened = window.open(url, "_blank", "noopener");
         if (!opened) { window.location.href = url; return; }  // popup blocked → same tab
         showThanks();
