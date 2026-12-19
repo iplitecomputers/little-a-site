@@ -141,6 +141,10 @@ function wirePhotoUpload() {
     const wrap = document.getElementById("photoPreviewWrap");
     const img  = document.getElementById("photoPreview");
     const status = document.getElementById("photoStatus");
+    try { const saved = localStorage.getItem("li_uploaded_photo");
+      if (saved && /^data:image\//.test(saved)) { uploadedPhoto = saved; img.src = saved;
+        wrap.classList.remove("hidden");
+        status.textContent = "Photo ready ✓ — it will appear on the invitation."; } } catch(e) {}
     input.addEventListener("change", async () => {
         const file = input.files && input.files[0];
         if (!file) return;
@@ -150,6 +154,7 @@ function wirePhotoUpload() {
         wrap.classList.remove("hidden");
         try {
             uploadedPhoto = await compressPhoto(file);
+            try { localStorage.setItem("li_uploaded_photo", uploadedPhoto); } catch(e) {}
             img.src = uploadedPhoto;
             const kb = Math.round(uploadedPhoto.length * 3/4 / 1024);
             status.textContent = "Photo ready ✓ (" + kb + " KB) — it will appear on the invitation.";
@@ -161,6 +166,7 @@ function wirePhotoUpload() {
     const remove = document.getElementById("photoRemove");
     if (remove) remove.addEventListener("click", () => {
         uploadedPhoto = ""; input.value = ""; img.removeAttribute("src");
+        try { localStorage.removeItem("li_uploaded_photo"); } catch(e) {}
         wrap.classList.add("hidden"); status.textContent = "";
     });
 }
@@ -358,10 +364,32 @@ form.addEventListener("submit", async function (event) {
     }
 
     urlInput.value = finalUrl;
-    previewLink.href = finalUrl;
+    savePreviewDraft();
+    previewLink.href = new URL("invite.html?preview=local", window.location.href).toString();
     copyStatus.textContent = "";
     generatedBox.classList.remove("hidden");
     generatedBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+function collectDraft() {
+    const draft = {};
+    ["guest","title","date","venue","message","map","celebrant","subtitle","dateISO",
+     "ceremonyVenue","ceremonyTime","receptionVenue","receptionTime","photo","music",
+     "ninong","ninang","dress","gifts"].forEach(id => draft[id] = getValue(id));
+    draft.occasion = occasion();
+    draft.messenger = getValue("phone");
+    draft.design = (document.getElementById("design")||{}).value || "unisex";
+    return draft;
+}
+function savePreviewDraft() {
+    try { localStorage.setItem("li_preview_draft", JSON.stringify(collectDraft())); } catch(e) {}
+}
+// Host Preview always opens the local draft so the uploaded photo shows
+// immediately, even before/without the short-link save. The generated
+// share link in the box above is what guests receive.
+previewLink.addEventListener("click", function () {
+    savePreviewDraft();
+    previewLink.href = new URL("invite.html?preview=local", window.location.href).toString();
 });
 
 copyButton.addEventListener("click", async function () {
