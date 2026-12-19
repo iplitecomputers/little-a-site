@@ -484,3 +484,32 @@ urlInput.addEventListener("focus", function () { urlInput.select(); });
   }
   render();
 })();
+
+// ---------- premium locked templates ----------
+(function(){
+  const sel=document.getElementById("design");
+  if(sel&&window.LI_TEMPLATES){
+    const cats={boy:"👦 Boy premium (locked)",girl:"👧 Girl premium (locked)",unisex:"🌈 Unisex premium (locked)",gold:"✦ Elegant Gold premium (locked)"};
+    Object.keys(cats).forEach(cat=>{
+      const g=document.createElement("optgroup");g.label=cats[cat];
+      LI_TEMPLATES.list.filter(t=>t.cat===cat).forEach(t=>{
+        const o=document.createElement("option");o.value=t.id;
+        o.textContent=t.icon+" "+t.name+" — ₱"+LI_TEMPLATES.PRICE;o.dataset.locked="1";g.appendChild(o);});
+      sel.appendChild(g);});
+    const note=document.createElement("span");note.className="field-hint";note.id="lockNote";
+    sel.parentNode.appendChild(note);
+    function refreshLocks(){
+      const un=LI_TEMPLATES.unlocked();
+      sel.querySelectorAll("option[data-locked]").forEach(o=>{
+        const open=un.includes(o.value);o.disabled=!open;
+        o.textContent=o.textContent.replace(/ 🔒.*$/,"").replace(/ 🔓.*$/,"")+(open?" 🔓":" 🔒 unlock in Premium templates");});
+      note.innerHTML='Premium designs: <a href="templates.html">unlock via GCash (₱'+LI_TEMPLATES.PRICE+')</a> or <a href="templates.html">custom design in 24h (₱'+LI_TEMPLATES.CUSTOM_PRICE+')</a>.';
+    }
+    refreshLocks();
+    if(window.LI_TEMPLATES.refreshUnlocks)LI_TEMPLATES.refreshUnlocks().then(refreshLocks);
+    const qd=new URLSearchParams(location.search).get("design");
+    if(qd&&LI_TEMPLATES.byId(qd)){ if(LI_TEMPLATES.unlocked().includes(qd))sel.value=qd;
+      else note.innerHTML='🔒 That premium template is locked. <a href="templates.html">Unlock it via GCash →</a>'; }
+  }
+})();
+

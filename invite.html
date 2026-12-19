@@ -168,10 +168,11 @@ footer{text-align:center;padding:34px 10px;color:#888;font-size:.85rem}
   </section>
   <footer>Made with care by <b>Little Invites</b> · Powered by Little A's Creation<br><a href="invites.html">Create your free invitation</a></footer>
 </main>
-<script src="js/firebase-config.js"></script>
+<script src="js/firebase-config.js"></script><script src="js/templates.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
-let design=q.get('design')||'boy'; if(!['boy','girl','unisex','gold'].includes(design))design='boy';
+let design=q.get('design')||'boy';let premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(design))||null;
+if(premium)design=premium.cat; if(!['boy','girl','unisex','gold'].includes(design))design='boy';
 const SAMPLES={
  boy:{celebrant:'Juan Miguel',subtitle:'1st Birthday & Christening',kicker:"Race on over and let's celebrate",motif:'🏁',seal:'🏎️',ph:'🏎️',dress:'You are welcome to wear comfortable clothes. Blue & checkered accents are welcome!',gifts:['Baby Bath','EQ Pants XL size','Wipes','Baby Cologne','Baby Clothes','Monetary gifts for future savings'],count:'START YOUR ENGINES',see:'See you at the finish line!'},
  girl:{celebrant:'Maria Clara',subtitle:'1st Birthday & Christening',kicker:'Bloom with us as we celebrate',motif:'🌸',seal:'🌸',ph:'🌸',dress:'Soft pastels and floral touches. Please wear comfortable, pretty clothes.',gifts:['Baby Dress','Baby Cologne','Wipes','Baby Clothes','Monetary gifts for future savings'],count:'COUNTING THE PETALS',see:'See you among the blooms!'},
@@ -187,7 +188,7 @@ const KICKERS={
  girl:{christening:'Bloom with us in blessing and joy',birthday:"Bloom with us and let's party!",wedding:'Bloom with us as love blossoms',other:'Bloom with us as we celebrate'},
  unisex:{christening:'Grow with us in blessing and joy',birthday:"Grow with us and let's party!",wedding:'Grow with us as love takes root',other:'Grow with us as we celebrate'},
  gold:{christening:'With grateful hearts, we celebrate',birthday:"In golden style, let's celebrate",wedding:'With joyful hearts, we celebrate love',other:'With grateful hearts, we celebrate'}};
-function kickerFor(){return (KICKERS[design]||KICKERS.boy)[occasionOf(D)]||SAMPLES[design].kicker}
+function kickerFor(){if(premium)return premium.kicker;return (KICKERS[design]||KICKERS.boy)[occasionOf(D)]||SAMPLES[design].kicker}
 function occasionOf(d){if(d.occasion&&OCC[d.occasion])return d.occasion;
  if(d.ninong||d.ninang||/christen/i.test(d.subtitle||''))return 'christening';
  if(/wedding/i.test(d.subtitle||''))return 'wedding';
@@ -201,6 +202,12 @@ if(q.get('occasion')&&OCC[q.get('occasion')]){const o=OCC[q.get('occasion')];D.o
  if(!o.godparents){D.ninong='';D.ninang=''}
  if(!o.sampleGifts)D.gifts='';}
 function applyDesign(){document.body.dataset.design=design;const s=SAMPLES[design];
+ if(premium){const r=document.body.style;r.setProperty('--main',premium.main);r.setProperty('--dark',premium.dark);
+  r.setProperty('--accent',premium.accent);r.setProperty('--soft',premium.soft);
+  document.body.style.background='linear-gradient(180deg,#fff,'+premium.soft+')';
+  document.querySelectorAll('[data-motif]').forEach(e=>e.textContent=premium.icon);
+  document.querySelector('[data-seal]').textContent=premium.icon;
+  document.title='Little Invites | '+premium.name;return;}
  document.querySelectorAll('[data-motif]').forEach(e=>e.textContent=s.motif);
  document.querySelector('[data-seal]').textContent=s.seal;
  document.title='Little Invites | '+({boy:'Racing Boy',girl:'Floral Girl',unisex:'Botanical Unisex',gold:'Elegant Gold & White'}[design]);
@@ -275,7 +282,7 @@ setInterval(()=>{if(!target)return;let ms=Math.max(0,target-Date.now());
 ['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang','occasion'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
 if(q.get('preview')==='local'){try{const draft=JSON.parse(localStorage.getItem('li_preview_draft')||'{}');
  Object.keys(draft).forEach(k=>{if(draft[k]!==undefined&&draft[k]!=='')D[k]=draft[k]});
- if(draft.design&&['boy','girl','unisex','gold'].includes(draft.design))design=draft.design;
+ if(draft.design){premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(draft.design))||null;design=premium?premium.cat:(['boy','girl','unisex','gold'].includes(draft.design)?draft.design:design);}
 }catch(e){}}
 applyDesign();render();
 const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
@@ -283,7 +290,7 @@ if(code&&window.LI_FIREBASE){
  fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
  .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
   Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
-  if(D.design&&['boy','girl','unisex','gold'].includes(D.design)&&!q.get('design'))design=D.design;
+  if(D.design&&!q.get('design')){premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(D.design))||null;if(premium)design=premium.cat;else if(['boy','girl','unisex','gold'].includes(D.design))design=D.design;}
   if(!D.celebrant&&D.title)D.celebrant=D.title;
   applyDesign();render();
  }).catch(()=>{});

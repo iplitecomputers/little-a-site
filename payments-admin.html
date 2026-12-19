@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Template Payments Admin | Little A's Creation</title>
+<style>body{font-family:Nunito,system-ui,sans-serif;margin:0;background:#fffaf4}main{max-width:900px;margin:auto;padding:22px}
+.panel{background:#fff;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 6px 20px #0001}button{background:#146356;color:#fff;border:0;border-radius:99px;padding:10px 16px;font-weight:800;cursor:pointer;margin-right:8px}
+button.no{background:#b3261e}input{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;margin:5px 0 12px;box-sizing:border-box}
+img.proof{max-width:320px;width:100%;border-radius:12px}.msg{font-weight:800}</style></head><body><main>
+<h1>🔐 Template payments & custom requests</h1>
+<p>Admin only — log in with the Little A's Creation admin email. Verify the GCash payment in your GCash app first (amount + reference), then Approve to unlock.</p>
+<div class="panel" id="authBox"><label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
+<button id="loginBtn">Log in</button><p class="msg" id="authMsg"></p></div>
+<button id="loadBtn">Load requests</button><p class="msg" id="msg"></p>
+<h2>Template payments</h2><div id="pays"></div>
+<h2>Custom design requests (24h)</h2><div id="cus"></div>
+</main>
+<script src="js/firebase-config.js"></script><script src="js/auth.js"></script><script src="js/templates.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+async function listAll(coll){const d=await LI_TEMPLATES.fs('GET',coll+'?pageSize=100');
+ return (d.documents||[]).map(x=>({id:x.name.split('/').pop(),...LI_TEMPLATES.unfields(x)}))}
+async function patch(coll,id,data){const mask=Object.keys(data).map(k=>'updateMask.fieldPaths='+k).join('&');
+ await LI_TEMPLATES.fs('PATCH',coll+'/'+id+'?'+mask,LI_TEMPLATES.fields(data))}
+window.act=async(coll,id,status)=>{try{await patch(coll,id,{status,confirmedAt:new Date().toISOString(),
+ confirmedBy:(LI_AUTH.current()||{}).email||''});$('msg').textContent='✅ '+id+' → '+status;load()}catch(e){$('msg').textContent=e.message}};
+window.saveTemplate=async(id,theme)=>{const name=prompt('Template name to save:',theme);if(!name)return;
+ const tid='custom-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+ try{await LI_TEMPLATES.fs('POST','templates?documentId='+tid,LI_TEMPLATES.fields({name,theme,sourceRequest:id,
+  createdAt:new Date().toISOString(),createdBy:(LI_AUTH.current()||{}).email||''}));
+  await patch('customRequests',id,{status:'delivered',savedTemplateId:tid,confirmedAt:new Date().toISOString()});
+  $('msg').textContent='✅ Saved as template '+tid+' and marked delivered.';load()}catch(e){$('msg').textContent=e.message}};
+function card(r,kind){return `<div class="panel"><strong>${kind==='pay'?(r.templateName||r.templateId):('Custom: '+r.theme)}</strong>
+ — ₱${r.amount} — <strong>${r.status}</strong><br><small>${r.id} · ${r.ownerEmail} · ref ${r.refNo||'-'} · sender ${r.sender||r.messenger||'-'} · ${r.createdAt||''}${r.dueAt?' · DUE '+new Date(r.dueAt).toLocaleString():''}</small>
+ ${r.proof?`<p><img class="proof" src="${r.proof}" alt="payment proof"></p>`:'<p>No proof uploaded.</p>'}
+ <button onclick="act('${kind==='pay'?'paymentRequests':'customRequests'}','${r.id}','approved')">✅ Confirm payment / unlock</button>
+ <button class="no" onclick="act('${kind==='pay'?'paymentRequests':'customRequests'}','${r.id}','rejected')">Reject</button>
+ ${kind==='custom'?`<button onclick="saveTemplate('${r.id}',${JSON.stringify(r.theme||'').replace(/"/g,'&quot;')})">Save as template + delivered</button>`:''}</div>`}
+async function load(){try{const p=await listAll('paymentRequests'),c=await listAll('customRequests');
+ $('pays').innerHTML=p.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(r=>card(r,'pay')).join('')||'<p>None.</p>';
+ $('cus').innerHTML=c.sort((a,b)=>(a.dueAt||'').localeCompare(b.dueAt||'')).map(r=>card(r,'custom')).join('')||'<p>None.</p>';
+}catch(e){$('msg').textContent='Cannot load: '+e.message+' (Firestore rules for paymentRequests/customRequests may not be published yet, or this email is not an admin.)'}}
+$('loginBtn').onclick=async()=>{try{await LI_AUTH.login($('email').value.trim(),$('password').value);$('authMsg').textContent='Logged in.';load()}catch(e){$('authMsg').textContent=e.message}};
+$('loadBtn').onclick=load;if(LI_AUTH.current())load();
+</script></body></html>

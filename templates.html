@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium Invitation Templates | Little A's Creation</title>
+<style>body{font-family:Nunito,system-ui,sans-serif;margin:0;background:#fffaf4;color:#333}main{max-width:1080px;margin:auto;padding:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.card{border-radius:20px;padding:20px;color:#fff;min-height:190px;position:relative;box-shadow:0 8px 24px #0002}
+.card .icon{font-size:3rem}.card h3{margin:8px 0 4px}.lock{position:absolute;top:14px;right:14px;background:#0008;padding:5px 10px;border-radius:99px;font-size:.8rem}
+button,.btn{background:#b8860b;color:#fff;border:0;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;margin:5px 0 12px;box-sizing:border-box}
+.panel{background:#fff;border-radius:20px;padding:22px;margin:22px 0;box-shadow:0 6px 20px #0001}.hidden{display:none}img.qr{width:min(340px,90vw);border-radius:16px;display:block;margin:auto}
+.msg{font-weight:800}.small{font-size:.9rem;color:#666}</style></head><body><main>
+<h1>✨ Premium Invitation Templates</h1>
+<p>4 designs are free. Premium templates are <strong>₱299 each</strong> — pay via GCash, upload your proof, and Little A's Creation confirms and unlocks it for your account. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
+<p><a href="invites.html">← Free designs</a> · <span id="who"></span></p>
+<div id="authBox" class="panel"><h2>Log in first</h2><p class="small">Your unlock is saved to your account.</p>
+<label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
+<button id="loginBtn">Log in</button> <button id="signupBtn">Sign up free</button><p class="msg" id="authMsg"></p></div>
+
+<h2>👦 Boy — hero & adventure</h2><div class="grid" data-cat="boy"></div>
+<h2>👧 Girl</h2><div class="grid" data-cat="girl"></div>
+<h2>🌈 Unisex</h2><div class="grid" data-cat="unisex"></div>
+<h2>✦ Elegant Gold</h2><div class="grid" data-cat="gold"></div>
+
+<section id="payPanel" class="panel hidden"><h2 id="payTitle">Unlock template</h2>
+<p>1) Scan and pay <strong id="payAmount"></strong> via GCash.<br>2) Upload the payment screenshot + reference number.<br>3) We confirm manually (usually within a few hours) — then this template unlocks in your account. Message us on <a href="https://m.me/littleascreation" target="_blank">Messenger</a> after sending so we check faster.</p>
+<img class="qr" id="qrImg" alt="GCash QR code"><p style="text-align:center" id="gcashInfo"></p>
+<label>GCash reference number<input id="refNo" placeholder="e.g. 1234567890123"></label>
+<label>Sender name / number<input id="sender" placeholder="Name or mobile used to pay"></label>
+<label>Payment proof screenshot<input id="proof" type="file" accept="image/*"></label>
+<button id="submitPay">Send payment proof</button><p class="msg" id="payMsg"></p></section>
+
+<section class="panel"><h2>🎨 Custom design — ₱499, 24-hour delivery</h2>
+<p>Tell us the theme you want (character, colors, occasion). We design it within <strong>24 hours after payment is confirmed</strong>, and every approved custom design is saved as a new template you can reuse.</p>
+<label>Desired theme / design<textarea id="customTheme" rows="3" placeholder="e.g. Dinosaur + safari, green and gold, for 1st birthday"></textarea></label>
+<label>Occasion<select id="customOccasion"><option>Birthday</option><option>Christening</option><option>Wedding</option><option>Other</option></select></label>
+<label>Your Messenger username<input id="customMessenger" placeholder="so we can send your design"></label>
+<label>GCash reference number (pay ₱499 to the QR above — tap any template to see it)<input id="customRef"></label>
+<label>Payment proof screenshot<input id="customProof" type="file" accept="image/*"></label>
+<button id="submitCustom">Send custom request</button><p class="msg" id="customMsg"></p></section>
+
+<section class="panel"><h2>My requests</h2><button id="refreshBtn">Refresh status</button><div id="mine"></div></section>
+</main>
+<script src="js/firebase-config.js"></script><script src="js/auth.js"></script><script src="js/templates.js"></script>
+<script>
+const $=id=>document.getElementById(id);let selected=null,proofData='',customProofData='';
+function compress(file,cb){if(!file)return cb('');const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,800/Math.max(img.width,img.height));
+ c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let q=.72,out=c.toDataURL('image/jpeg',q);while(out.length>520000&&q>.3){q-=.12;out=c.toDataURL('image/jpeg',q)}cb(out)};
+ img.src=url}
+$('proof').onchange=e=>compress(e.target.files[0],d=>proofData=d);
+$('customProof').onchange=e=>compress(e.target.files[0],d=>customProofData=d);
+function render(){
+ const un=LI_TEMPLATES.unlocked();
+ document.querySelectorAll('.grid').forEach(g=>{g.innerHTML=LI_TEMPLATES.list.filter(t=>t.cat===g.dataset.cat).map(t=>{
+  const open=un.includes(t.id);
+  return `<div class="card" style="background:linear-gradient(150deg,${t.main},${t.dark})"><span class="lock">${open?'🔓 Unlocked':'🔒 ₱'+LI_TEMPLATES.PRICE}</span><div class="icon">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>${open?`<a class="btn" href="admin.html?design=${t.id}">Use this design →</a>`:`<button onclick="pick('${t.id}')">Unlock via GCash</button>`}</div>`}).join('')});
+ const a=LI_AUTH.current();$('who').textContent=a?('Logged in as '+a.email):'Not logged in';$('authBox').classList.toggle('hidden',!!a);
+}
+window.pick=id=>{selected=LI_TEMPLATES.byId(id);$('payPanel').classList.remove('hidden');
+ $('payTitle').textContent='Unlock: '+selected.name;$('payAmount').textContent='₱'+LI_TEMPLATES.PRICE;
+ $('qrImg').src=LI_TEMPLATES.GCASH_QR;$('gcashInfo').textContent=LI_TEMPLATES.GCASH_NAME+' · '+LI_TEMPLATES.GCASH_NUMBER;
+ $('payPanel').scrollIntoView({behavior:'smooth'})};
+async function auth(mode){try{await LI_AUTH[mode]($('email').value.trim(),$('password').value);await LI_TEMPLATES.refreshUnlocks();render();mine()}catch(e){$('authMsg').textContent=e.message}}
+$('loginBtn').onclick=()=>auth('login');$('signupBtn').onclick=()=>auth('signup');
+$('submitPay').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('payMsg').textContent='Log in first.';
+ if(!selected)return;if(!$('refNo').value.trim()||!proofData)return $('payMsg').textContent='Add reference number + proof screenshot.';
+ $('payMsg').textContent='Sending…';
+ try{const id='pay-'+Date.now().toString(36);
+  await LI_TEMPLATES.fs('POST','paymentRequests?documentId='+id,LI_TEMPLATES.fields({
+   ownerUid:a.uid,ownerEmail:a.email,templateId:selected.id,templateName:selected.name,amount:String(LI_TEMPLATES.PRICE),
+   refNo:$('refNo').value.trim(),sender:$('sender').value.trim(),proof:proofData,status:'pending',createdAt:new Date().toISOString()}));
+  $('payMsg').textContent='✅ Sent! Request '+id+'. Message us on Messenger so we confirm faster. Check status below.';
+  mine();
+ }catch(e){$('payMsg').textContent='Could not save ('+e.message+'). Please send proof + reference via Messenger instead: m.me/littleascreation'}}
+$('submitCustom').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('customMsg').textContent='Log in first.';
+ if(!$('customTheme').value.trim())return $('customMsg').textContent='Describe your desired design.';
+ $('customMsg').textContent='Sending…';const due=new Date(Date.now()+24*3600*1000);
+ try{const id='custom-'+Date.now().toString(36);
+  await LI_TEMPLATES.fs('POST','customRequests?documentId='+id,LI_TEMPLATES.fields({
+   ownerUid:a.uid,ownerEmail:a.email,theme:$('customTheme').value.trim(),occasion:$('customOccasion').value,
+   messenger:$('customMessenger').value.trim(),amount:String(LI_TEMPLATES.CUSTOM_PRICE),refNo:$('customRef').value.trim(),
+   proof:customProofData,status:'pending-payment',dueAt:due.toISOString(),createdAt:new Date().toISOString(),savedTemplateId:''}));
+  $('customMsg').textContent='✅ Request '+id+' sent. 24-hour delivery starts once payment is confirmed (target: '+due.toLocaleString()+').';
+  mine();
+ }catch(e){$('customMsg').textContent='Could not save ('+e.message+'). Send details via Messenger: m.me/littleascreation'}};
+async function mine(){const box=$('mine');if(!LI_AUTH.current()){box.innerHTML='<p class="small">Log in to see requests.</p>';return}
+ try{const pays=await LI_TEMPLATES.refreshUnlocks()||[],cus=await LI_TEMPLATES.listMine('customRequests').catch(()=>[]);
+  box.innerHTML=[...pays.map(r=>`<p>🔒 ${r.templateName||r.templateId} — <strong>${r.status}</strong>${r.status==='approved'?' · <a href="admin.html?design='+r.templateId+'">Use now →</a>':''}</p>`),
+   ...cus.map(r=>`<p>🎨 Custom: ${r.theme} — <strong>${r.status}</strong> · due ${r.dueAt?new Date(r.dueAt).toLocaleString():''}</p>`)].join('')||'<p class="small">No requests yet.</p>';
+  render();
+ }catch(e){box.innerHTML='<p class="small">Status check unavailable yet ('+e.message+').</p>'}}
+$('refreshBtn').onclick=mine;render();mine();
+</script></body></html>
