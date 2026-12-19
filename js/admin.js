@@ -317,7 +317,7 @@ form.addEventListener("submit", async function (event) {
             ninong: getValue("ninong"), ninang: getValue("ninang"),
             dress: getValue("dress"), gifts: getValue("gifts"),
             occasion: occasion(),
-            messenger: phoneDigits, phone: phoneDigits,
+            messenger: phoneDigits, phone: "", // Messenger only — phone stays empty (Firestore rules)
             design:    (document.getElementById("design")||{}).value||"unisex",
             createdAt: new Date().toISOString(),
             ownerUid: (window.LI_AUTH&&LI_AUTH.current()||{}).uid||"",
