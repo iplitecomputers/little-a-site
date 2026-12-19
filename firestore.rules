@@ -32,6 +32,20 @@ service cloud.firestore {
         (request.auth != null && resource.data.ownerUid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
+
+    // Website visit counter (js/visit.js): anonymous page+day records only.
+    // Anyone may create one small record; only admins may read them.
+    match /visits/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['page', 'day', 'createdAt'])
+        && request.resource.data.page in ['home', 'invites', 'templates', 'invite', 'other']
+        && request.resource.data.day is string
+        && request.resource.data.day.size() == 10
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() < 40;
+      allow get, list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
     match /templates/{id} {
       allow get, list: if true;          // saved custom templates are browsable
       allow create, update, delete: if isAdmin();

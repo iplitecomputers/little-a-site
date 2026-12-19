@@ -1,82 +1,131 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Little A Admin Dashboard | Little A's Creation</title>
-<meta name="description" content="Little A's Creation admin dashboard: orders, transactions and traction links.">
-<meta name="theme-color" content="#146356">
+<title>Admin Dashboard | Little A's Creation</title>
+<meta name="description" content="Little A's Creation admin dashboard: sales, orders, transactions, website visits and page traction.">
+<meta name="theme-color" content="#6a1b4d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Little A Admin">
+<meta property="og:title" content="Admin Dashboard | Little A's Creation">
+<meta property="og:description" content="Sales, orders, transactions and traction for Little A's Creation.">
+<meta property="og:url" content="https://littleascreation.online/dashboard.html">
+<meta property="og:image" content="https://littleascreation.online/header-banner.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito:wght@400;600;700;800;900&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{font-family:Nunito,system-ui,sans-serif;margin:0;background:#fffaf4;color:#263238}
-main{max-width:980px;margin:auto;padding:18px 14px 48px}
-h1{font-size:1.55rem;margin:.2em 0}h2{margin:1.2em 0 .5em}
-.panel{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px #0001}
-button,.btn{background:#146356;color:#fff;border:0;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;margin:4px 6px 4px 0;display:inline-block;text-decoration:none;font-size:1rem}
-button.alt,.btn.alt{background:#fff;color:#146356;border:2px solid #146356}
-button.no{background:#b3261e}
-input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:12px;margin:5px 0 12px;font-size:1rem;background:#fff;color:#263238}
+*{box-sizing:border-box}
+:root{--cream:#fff8f1;--blush:#fdeef2;--plum:#6a1b4d;--plum2:#4a1236;--magenta:#c2185b;--gold:#b8860b;--gold2:#f4c95d;--ink:#3d2436;--muted:#7a5c6e;--line:#f0d9e2}
+body{font-family:Nunito,system-ui,sans-serif;margin:0;color:var(--ink);
+ background:radial-gradient(900px 420px at 85% -80px,#fbd3e0 0,transparent 60%),
+ radial-gradient(700px 380px at -120px 220px,#fdeecb 0,transparent 55%),var(--cream)}
+main{max-width:1020px;margin:auto;padding:0 14px 56px}
+header.hero{margin:0 -14px 18px;padding:26px 22px 22px;color:#fff;border-radius:0 0 28px 28px;
+ background:linear-gradient(135deg,var(--plum2),var(--plum) 55%,var(--magenta));
+ box-shadow:0 14px 34px #6a1b4d33;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;
+ border-radius:50%;background:radial-gradient(circle,#f4c95d55,transparent 70%)}
+.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.brand img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);background:#fff}
+.brand .script{font-family:'Great Vibes',cursive;font-size:1.9rem;line-height:1;color:var(--gold2)}
+.brand .sub{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;opacity:.92}
+h1{font-family:'Playfair Display',serif;font-size:1.9rem;margin:14px 0 4px;position:relative;z-index:1}
+.hero p{margin:0;opacity:.94;max-width:640px;position:relative;z-index:1}
+h2{font-family:'Playfair Display',serif;color:var(--plum);margin:26px 0 10px;font-size:1.35rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;
+ box-shadow:0 8px 24px #6a1b4d14}
+button,.btn{background:linear-gradient(135deg,var(--magenta),var(--plum));color:#fff;border:0;border-radius:99px;
+ padding:11px 18px;font-weight:900;cursor:pointer;margin:4px 6px 4px 0;display:inline-block;
+ text-decoration:none;font-size:.98rem;box-shadow:0 6px 16px #c2185b33}
+button.alt,.btn.alt{background:#fff;color:var(--plum);border:2px solid var(--plum);box-shadow:none}
+button.gold,.btn.gold{background:linear-gradient(135deg,#d9a521,var(--gold));color:#fff}
+button.no{background:#fff;color:#b3261e;border:2px solid #b3261e;box-shadow:none}
+input,select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;margin:5px 0 12px;
+ font-size:1rem;background:#fffdfb;color:var(--ink);font-family:inherit}
+label{font-weight:800;color:var(--plum)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#146356;color:#fff;border-radius:16px;padding:16px}
-.card b{display:block;font-size:1.6rem;line-height:1.15}
-.card span{opacity:.92;font-weight:700}
-.card.gold{background:#7a5b00}.card.plum{background:#6a1b4d}
-.msg{font-weight:800}.small{font-size:.9rem;color:#455a64}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{padding:9px 8px;border-bottom:1px solid #e0e0e0;text-align:left;vertical-align:top}
-th{background:#eef6f3}
-.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:.82rem;background:#fff3cd;color:#664d03}
+.card{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--plum),var(--magenta));
+ box-shadow:0 10px 22px #6a1b4d2b}
+.card.gold{background:linear-gradient(135deg,#8a6508,#d9a521)}
+.card.rose{background:linear-gradient(135deg,#ad1457,#ec407a)}
+.card.deep{background:linear-gradient(135deg,var(--plum2),var(--plum))}
+.card b{display:block;font-family:'Playfair Display',serif;font-size:1.7rem;line-height:1.15}
+.card span{opacity:.94;font-weight:800;font-size:.88rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:800;font-size:.88rem;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.empty{text-align:center;color:var(--muted);font-weight:700;padding:26px 10px;background:var(--blush);border-radius:14px}
+.msg{font-weight:800;color:var(--plum)}
+.small{font-size:.9rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--blush);color:var(--plum)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:900;font-size:.8rem;background:#fff3cd;color:#664d03}
 .badge.ok{background:#d3f8df;color:#05603a}.badge.bad{background:#fde3e3;color:#8b1a1a}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.snap b{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--plum)}
 @media(max-width:640px){table,thead,tbody,tr,td{display:block}thead{display:none}
- tr{border:1px solid #e0e0e0;border-radius:14px;margin:0 0 12px;padding:8px;background:#fff}
- td{border:0;padding:4px 6px}td::before{content:attr(data-l)": ";font-weight:800;color:#146356}}
+ tr{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:8px;background:#fff}
+ td{border:0;padding:4px 6px}td::before{content:attr(data-l)": ";font-weight:900;color:var(--magenta)}
+ h1{font-size:1.55rem}}
 </style></head><body><main>
-<h1>📊 Little A Admin Dashboard</h1>
-<p>Orders, transactions kag traction links — para kay JuRiz kag Mikaii. Same admin account pwede sa duha ka phone, kag <strong>magpabilin logged in</strong> hasta mag-Logout kamo.</p>
+<header class="hero">
+ <div class="brand"><img src="logo.png" alt="Little A's Creation logo">
+  <div><div class="script">Little A's Creation</div>
+  <div class="sub">Prints · Crafts · Souvenirs</div></div></div>
+ <h1>Admin Dashboard</h1>
+ <p>Sales, orders, transactions and traction in one place. The same admin account works on both phones, and you stay signed in until you sign out.</p>
+</header>
 
 <div class="panel" id="authBox">
  <div id="loginForm">
   <label>Email<input id="email" type="email" autocomplete="username" placeholder="admin email"></label>
   <label>Password<input id="password" type="password" autocomplete="current-password"></label>
-  <button id="loginBtn">Log in</button>
+  <button id="loginBtn">Sign in</button>
  </div>
  <p class="msg" id="authMsg"></p>
- <button id="logoutBtn" class="no" style="display:none">Log out</button>
+ <button id="logoutBtn" class="no" style="display:none">Sign out</button>
  <button id="loadBtn" class="alt" style="display:none">↻ Refresh data</button>
 </div>
 
 <div id="dash" style="display:none">
- <h2>Summary</h2>
+ <h2>Overview</h2>
  <div class="cards">
-  <div class="card gold"><b id="sumSales">₱0</b><span>Approved sales total</span></div>
-  <div class="card"><b id="sumPending">0</b><span>Pending payments</span></div>
-  <div class="card plum"><b id="sumCustom">0 / 0</b><span>Custom pending / done</span></div>
-  <div class="card"><b id="sumUnlocks">0</b><span>Premium unlocks</span></div>
+  <div class="card gold"><b id="sumSales">₱0</b><span>Approved sales</span></div>
+  <div class="card rose"><b id="sumPending">0</b><span>Pending payments</span></div>
+  <div class="card"><b id="sumCustom">0 / 0</b><span>Custom pending / done</span></div>
+  <div class="card deep"><b id="sumUnlocks">0</b><span>Premium unlocks</span></div>
   <div class="card gold"><b id="sumTemplates">0</b><span>Saved templates</span></div>
+  <div class="card rose"><b id="sumVisits">—</b><span>Website visits (14 days)</span></div>
  </div>
  <p>
-  <button id="csvBtn">⬇ Download transactions CSV</button>
+  <button id="csvBtn" class="gold">⬇ Download transactions (CSV)</button>
   <button id="copyBtn" class="alt">📋 Copy summary</button>
   <a class="btn alt" href="payments-admin.html">✅ Approve / reject payments</a>
  </p>
  <p class="msg" id="msg"></p>
 
- <h2>Orders &amp; transactions</h2>
- <div class="filters">
-  <label>Type<select id="fType"><option value="">All</option><option value="Premium template">Premium template</option><option value="Custom design">Custom design</option></select></label>
-  <label>Status<select id="fStatus"><option value="">All</option><option>pending</option><option>pending-payment</option><option>approved</option><option>delivered</option><option>rejected</option></select></label>
- </div>
- <div class="panel" style="padding:8px"><table>
-  <thead><tr><th>Date</th><th>Type / item</th><th>Customer</th><th>Amount</th><th>GCash ref</th><th>Status</th></tr></thead>
-  <tbody id="rows"><tr><td>Loading…</td></tr></tbody>
- </table></div>
+ <h2>Sales &amp; orders — last 14 days</h2>
+ <div class="panel" id="salesChartBox"></div>
 
- <h2>Page traction</h2>
+ <div class="grid2">
+  <div><h2>Orders by type</h2><div class="panel" id="typeChartBox"></div></div>
+  <div><h2>Order status</h2><div class="panel" id="statusChartBox"></div></div>
+ </div>
+
+ <h2>Website traction</h2>
+ <div class="panel" id="visitsBox"><p class="small">Loading website visits…</p></div>
+
+ <h2>Facebook Page traction</h2>
  <div class="panel">
-  <p>Facebook followers/views/comments ara sa Meta — indi na ma-pull sang website nga wala Facebook approval, so isa ka tap lang diri:</p>
+  <div class="snap"><b>822</b><span><strong>Facebook followers</strong><br>
+   <span class="small">Last checked 18 December 2026 — snapshot, not live. Live followers, reach and views need a Meta connection, so open Insights for today's numbers.</span></span></div>
   <p>
    <a class="btn" target="_blank" rel="noopener" href="https://business.facebook.com/latest/insights/?asset_id=100593918028567">📈 Business Suite Insights</a>
    <a class="btn alt" target="_blank" rel="noopener" href="https://business.facebook.com/latest/inbox/all/?asset_id=100593918028567">💬 Page inbox</a>
@@ -87,27 +136,115 @@ th{background:#eef6f3}
    <a class="btn alt" target="_blank" rel="noopener" href="templates.html">👑 Premium templates</a>
    <a class="btn alt" target="_blank" rel="noopener" href="invites.html">💌 Free e-invitations</a>
   </p>
-  <p class="small">Note: generated invitation links indi ma-list diri (privacy rule sang system — kada invite ma-open lang paagi sa iya link), so wala invite count nga ginapakita.</p>
+  <p class="small">Note: generated invitation links cannot be listed here (privacy rule — each invite opens only through its own link), so no invite count is shown.</p>
  </div>
+
+ <h2>Orders &amp; transactions</h2>
+ <div class="filters">
+  <label>Type<select id="fType"><option value="">All types</option><option value="Premium template">Premium template</option><option value="Custom design">Custom design</option></select></label>
+  <label>Status<select id="fStatus"><option value="">All statuses</option><option>pending</option><option>pending-payment</option><option>approved</option><option>delivered</option><option>rejected</option></select></label>
+ </div>
+ <div class="panel" style="padding:8px"><table>
+  <thead><tr><th>Date</th><th>Type / item</th><th>Customer</th><th>Amount</th><th>GCash ref</th><th>Status</th></tr></thead>
+  <tbody id="rows"><tr><td>Loading…</td></tr></tbody>
+ </table></div>
 </div>
 
 <div class="panel">
- <h2 style="margin-top:0">📱 Himoon icon sa phone</h2>
- <p>Open ini nga page sa <strong>Chrome</strong> → tap <strong>⋮</strong> (ibabaw tuo) → <strong>Add to Home screen / Install app</strong> → name “Little A Admin” → Add. Isa ka tap na lang dason, kag logged in gihapon.</p>
+ <h2 style="margin-top:0">📱 Add this dashboard to your phone</h2>
+ <p>Open this page in <strong>Chrome</strong> → tap <strong>⋮</strong> (top right) → <strong>Add to Home screen / Install app</strong> → name it “Little A Admin” → Add. One tap after that, and you stay signed in.</p>
 </div>
 </main>
-<script src="js/firebase-config.js?v=20261219c"></script>
-<script src="js/auth.js?v=20261219c"></script>
-<script src="js/templates.js?v=20261219c"></script>
+<script src="js/firebase-config.js?v=20261219d"></script>
+<script src="js/auth.js?v=20261219d"></script>
+<script src="js/templates.js?v=20261219d"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ADMINS=['iplitecomputers@gmail.com','littleascreation.iloilo@gmail.com'];
-let TX=[];
+let TX=[],VISITS=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function listAll(coll){const d=await LI_TEMPLATES.fs('GET',coll+'?pageSize=100');
+async function listAll(coll){const d=await LI_TEMPLATES.fs('GET',coll+'?pageSize=300');
  return (d.documents||[]).map(x=>({id:x.name.split('/').pop(),...LI_TEMPLATES.unfields(x)}))}
 function badge(st){const c=(st==='approved'||st==='delivered')?'ok':(st==='rejected'?'bad':'');
  return '<span class="badge '+c+'">'+esc(st||'-')+'</span>'}
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function last14(){const out=[];const t=new Date();t.setHours(0,0,0,0);
+ for(let i=13;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);out.push(d)}return out}
+
+/* ---------- charts (inline SVG, no dependency) ---------- */
+function barChart(days,series){ // series: [{name,color,values[]}]
+ const W=720,H=250,padL=34,padB=30,padT=14;
+ const max=Math.max(1,...series.flatMap(s=>s.values));
+ const bw=(W-padL-10)/days.length, gap=series.length>1?2:0;
+ const sw=(bw-8-gap*(series.length-1))/series.length;
+ let g='';
+ for(let i=0;i<=4;i++){const y=padT+(H-padT-padB)*i/4,v=Math.round(max*(1-i/4));
+  g+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-6)+'" y2="'+y+'" stroke="#f0d9e2"/>'+
+     '<text x="'+(padL-6)+'" y="'+(y+4)+'" font-size="11" fill="#7a5c6e" text-anchor="end" font-weight="700">'+v+'</text>'}
+ days.forEach((d,i)=>{const x=padL+i*bw;
+  series.forEach((s,j)=>{const v=s.values[i]||0,h=(H-padT-padB)*v/max;
+   g+='<rect x="'+(x+4+j*(sw+gap))+'" y="'+(H-padB-h)+'" width="'+sw+'" height="'+h+'" rx="3" fill="'+s.color+'"><title>'+esc(s.name)+' · '+dayKey(d)+': '+v+'</title></rect>'});
+  if(i%2===0||days.length<=7)g+='<text x="'+(x+bw/2)+'" y="'+(H-10)+'" font-size="10.5" fill="#7a5c6e" text-anchor="middle" font-weight="700">'+
+   d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</text>'});
+ return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>'+
+  '<div class="legend">'+series.map(s=>'<span><span class="dot" style="background:'+s.color+'"></span>'+esc(s.name)+'</span>').join('')+'</div>';
+}
+function donut(parts){ // [{name,color,value}]
+ const total=parts.reduce((s,p)=>s+p.value,0);
+ if(!total)return '<div class="empty">No orders yet — this chart will populate as orders come in.</div>';
+ const R=70,C=2*Math.PI*R;let off=0,seg='';
+ parts.forEach(p=>{if(!p.value)return;const len=C*p.value/total;
+  seg+='<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="'+p.color+'" stroke-width="30" '+
+   'stroke-dasharray="'+Math.max(len-2,0)+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 90 90)"><title>'+esc(p.name)+': '+p.value+'</title></circle>';
+  off+=len});
+ return '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+
+  '<svg width="180" height="180" viewBox="0 0 180 180" role="img">'+seg+
+  '<text x="90" y="86" text-anchor="middle" font-size="26" font-weight="900" fill="#6a1b4d">'+total+'</text>'+
+  '<text x="90" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5c6e">orders</text></svg>'+
+  '<div class="legend" style="flex-direction:column;gap:8px">'+
+  parts.map(p=>'<span><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+' — <strong>'+p.value+'</strong> ('+Math.round(p.value/total*100)+'%)</span>').join('')+
+  '</div></div>';
+}
+function renderCharts(){
+ const days=last14(),keys=days.map(dayKey);
+ const byDay={};TX.forEach(r=>{if(!r.date)return;const k=dayKey(new Date(r.date));
+  byDay[k]=byDay[k]||{approved:0,pending:0};
+  if(r.status==='approved'||r.status==='delivered')byDay[k].approved++;
+  else if(String(r.status).startsWith('pending'))byDay[k].pending++});
+ $('salesChartBox').innerHTML=TX.length?barChart(days,[
+   {name:'Approved / delivered',color:'#c2185b',values:keys.map(k=>(byDay[k]||{}).approved||0)},
+   {name:'Pending',color:'#f4c95d',values:keys.map(k=>(byDay[k]||{}).pending||0)}])
+  :'<div class="empty">No orders yet — this chart will populate as orders come in.</div>';
+ $('typeChartBox').innerHTML=donut([
+  {name:'Premium template',color:'#c2185b',value:TX.filter(r=>r.type==='Premium template').length},
+  {name:'Custom design',color:'#d9a521',value:TX.filter(r=>r.type==='Custom design').length}]);
+ const st=s=>TX.filter(r=>s.includes(r.status)).length;
+ $('statusChartBox').innerHTML=donut([
+  {name:'Approved / delivered',color:'#2e9e44',value:st(['approved','delivered'])},
+  {name:'Pending',color:'#f4c95d',value:TX.filter(r=>String(r.status).startsWith('pending')).length},
+  {name:'Rejected',color:'#b3261e',value:st(['rejected'])}]);
+}
+function renderVisits(){
+ if(VISITS===null){
+  $('sumVisits').textContent='—';
+  $('visitsBox').innerHTML='<div class="empty">Website visit tracking starts after the Firestore rules update '+
+   '(<strong>visits</strong> collection). The counter is already installed on the home, invites, templates and invite pages — '+
+   'once the rules are published, visits per day will chart here automatically.</div>';
+  return;
+ }
+ const days=last14(),keys=days.map(dayKey);
+ const pages=['home','invites','templates','invite'];
+ const colors={home:'#c2185b',invites:'#d9a521',templates:'#6a1b4d',invite:'#ec407a'};
+ const labels={home:'Home',invites:'Invites',templates:'Templates',invite:'Invitation cards'};
+ const inRange=VISITS.filter(v=>keys.includes(v.day));
+ $('sumVisits').textContent=inRange.length;
+ $('visitsBox').innerHTML=(inRange.length?barChart(days,pages.map(p=>({name:labels[p],color:colors[p],
+   values:keys.map(k=>inRange.filter(v=>v.day===k&&v.page===p).length)})))
+  :'<div class="empty">Visit tracking is on — no visits recorded in the last 14 days yet.</div>')+
+  '<p class="small">Anonymous counts only (page + day). No names, no IP addresses, no cookies.</p>';
+}
+
+/* ---------- table / data ---------- */
 function render(){
  const ft=$('fType').value,fs2=$('fStatus').value;
  const rows=TX.filter(r=>(!ft||r.type===ft)&&(!fs2||r.status===fs2));
@@ -118,7 +255,7 @@ function render(){
   '<td data-l="Amount">₱'+esc(r.amount)+'</td>'+
   '<td data-l="GCash ref">'+esc(r.refNo||'-')+'</td>'+
   '<td data-l="Status">'+badge(r.status)+'</td></tr>').join('')
-  ||'<tr><td>Wala pa transactions.</td></tr>';
+  ||'<tr><td>No transactions yet.</td></tr>';
 }
 async function load(){
  $('msg').textContent='Loading…';
@@ -140,9 +277,11 @@ async function load(){
     cus.filter(r=>r.status==='delivered'||r.status==='approved').length;
   $('sumUnlocks').textContent=pays.filter(r=>r.status==='approved').length;
   $('sumTemplates').textContent=tpls.length;
-  render();
+  render();renderCharts();
   $('msg').textContent='✅ Updated '+new Date().toLocaleTimeString()+' · '+TX.length+' transactions';
- }catch(e){$('msg').textContent='Cannot load: '+e.message+' (admin email lang maka-access.)'}
+ }catch(e){$('msg').textContent='Could not load: '+e.message+' (admin accounts only.)'}
+ try{VISITS=await listAll('visits')}catch(e){VISITS=null}
+ renderVisits();
 }
 function showAuth(){
  const a=LI_AUTH.current();
@@ -151,13 +290,13 @@ function showAuth(){
  $('logoutBtn').style.display=a?'':'none';
  $('loadBtn').style.display=ok?'':'none';
  $('dash').style.display=ok?'':'none';
- $('authMsg').textContent=a?(ok?('Logged in as '+a.email+' — magpabilin logged in hasta mag-logout ka.')
-   :('Logged in as '+a.email+', pero indi admin email. Log out kag gamit admin email.')):'';
+ $('authMsg').textContent=a?(ok?('Signed in as '+a.email+' — you stay signed in until you sign out.')
+   :('Signed in as '+a.email+', which is not an admin account. Sign out and use an admin email.')):'';
  if(ok)load();
 }
 $('loginBtn').onclick=async()=>{try{await LI_AUTH.login($('email').value.trim(),$('password').value);showAuth()}
  catch(e){$('authMsg').textContent=e.message}};
-$('logoutBtn').onclick=()=>{LI_AUTH.logout();TX=[];showAuth();$('authMsg').textContent='Logged out.'};
+$('logoutBtn').onclick=()=>{LI_AUTH.logout();TX=[];VISITS=null;showAuth();$('authMsg').textContent='Signed out.'};
 $('loadBtn').onclick=load;
 $('fType').onchange=render;$('fStatus').onchange=render;
 $('csvBtn').onclick=()=>{
@@ -177,6 +316,7 @@ $('copyBtn').onclick=async()=>{
   'Custom pending/done: '+$('sumCustom').textContent,
   'Premium unlocks: '+$('sumUnlocks').textContent,
   'Saved templates: '+$('sumTemplates').textContent,
+  'Website visits (14 days): '+$('sumVisits').textContent,
   'Total transactions: '+TX.length].join('\n');
  try{await navigator.clipboard.writeText(txt);$('msg').textContent='📋 Summary copied.'}
  catch(e){prompt('Copy summary:',txt)}
