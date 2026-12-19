@@ -186,10 +186,28 @@ body[data-premium] footer{color:var(--ink)}body[data-premium] footer a{color:var
 body[data-premium] #musicBtn{background:var(--main);border:2px solid var(--accent)}
 body[data-premium] #dress{color:var(--head)!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* premium invitation ended (event + 7 days) */
+#ended{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#fffaf4,#ffeef5);text-align:center}
+#ended.hidden{display:none}
+#ended .box{max-width:460px;background:#fff;border:2px solid #e3c878;border-radius:28px;padding:34px 26px;box-shadow:0 18px 44px #0002}
+#ended h1{font-family:'Cormorant Garamond',serif;color:#8a6d1f;margin:.2em 0}
+#ended p{color:#555;line-height:1.6}
+#ended .cta{display:block;margin:12px auto 0;max-width:340px;background:linear-gradient(92deg,#8a6508,#d4af37);color:#fff;font-weight:900;text-decoration:none;padding:14px 20px;border-radius:99px}
+#ended .cta.ghost{background:#fff;color:#8a6d1f;border:2px solid #d4af37}
 </style></head>
 <body class="locked">
 <div id="previewBanner" class="hidden">👑 PREVIEW ONLY — sample details. Unlock to use your own details.<a href="templates.html">Unlock ₱299 →</a></div>
 <div id="watermark" class="hidden" aria-hidden="true"></div>
+<div id="ended" class="hidden"><div class="box">
+<div style="font-size:2.6rem">💌</div>
+<h1>This invitation has ended</h1>
+<p>Thank you for celebrating with us! 🎉<br>Planning your own party, christening or wedding?</p>
+<a class="cta" href="invites.html">Create your own e-invitation →</a>
+<a class="cta" href="templates.html">👑 Premium templates ₱299</a>
+<a class="cta ghost" href="index.html">Shop souvenirs &amp; giveaways</a>
+<p style="font-size:.85rem">Powered by <b>Little A's Creation</b>, Iloilo City</p>
+</div></div>
 <div class="picker" id="picker" style="display:none"></div>
 <button id="musicBtn" class="hidden" aria-label="Toggle music">♪</button>
 
@@ -413,6 +431,17 @@ if(code&&!isSamplePreview&&window.LI_FIREBASE){
   Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
   if(D.design&&!q.get('design')){premium=(window.LI_TEMPLATES&&LI_TEMPLATES.byId(D.design))||null;if(premium)design=premium.cat;else if(['boy','girl','unisex','gold'].includes(D.design))design=D.design;}
   if(!D.celebrant&&D.title)D.celebrant=D.title;
+  /* Premium expiry: guest link ends 7 days after the event date.
+     Free designs never expire; sample/local preview never expires. */
+  if(premium&&D.dateISO){const ev=new Date(D.dateISO);
+   if(!isNaN(ev)&&Date.now()>ev.getTime()+7*864e5){
+    document.getElementById('ended').classList.remove('hidden');
+    document.getElementById('gate').style.display='none';
+    document.getElementById('content').style.display='none';
+    document.getElementById('musicBtn').classList.add('hidden');
+    document.title='Little Invites | This invitation has ended';
+    return;
+   }}
   applyDesign();render();
  }).catch(()=>{});
 }

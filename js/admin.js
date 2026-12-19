@@ -296,6 +296,16 @@ form.addEventListener("submit", async function (event) {
         alert("🔒 This premium template is locked. Unlock it via GCash (₱"+LI_TEMPLATES.PRICE+") in Premium templates first, then generate your link.");
         return;
     }
+    /* Premium unlock = one event, valid until 7 days after the event date.
+       A new event date beyond the recorded expiry needs a new unlock. */
+    if(window.LI_TEMPLATES&&LI_TEMPLATES.byId(chosenDesign)){
+        const exp=LI_TEMPLATES.expiryFor(chosenDesign);
+        const evRaw=getValue("dateISO");const ev=evRaw?new Date(evRaw):null;
+        if(exp&&ev&&!isNaN(ev)&&ev.getTime()>exp.getTime()){
+            alert("🔒 This premium unlock was for your previous event (valid until "+exp.toLocaleDateString()+"). Please unlock it again via GCash (₱"+LI_TEMPLATES.PRICE+") in Premium templates for your new event, then generate your link.");
+            return;
+        }
+    }
 
     const phoneDigits = getValue("phone");
     if (!phoneDigits) {
@@ -369,6 +379,11 @@ form.addEventListener("submit", async function (event) {
             "details in js/firebase-config.js to get short links.";
     }
 
+    /* Record premium event expiry (event + 7 days) for this account/device. */
+    if(window.LI_TEMPLATES&&LI_TEMPLATES.byId(chosenDesign)){
+        const exp=LI_TEMPLATES.recordEvent(chosenDesign,getValue("dateISO"));
+        if(exp)noteText.textContent+=" Premium template valid until "+exp.toLocaleDateString()+" (7 days after your event), unlimited guest links for this event.";
+    }
     urlInput.value = finalUrl;
     savePreviewDraft();
     previewLink.href = new URL("invite.html?preview=local", window.location.href).toString();
@@ -509,9 +524,10 @@ urlInput.addEventListener("focus", function () { urlInput.select(); });
       sel.querySelectorAll("option[data-locked]").forEach(o=>{
         const open=un.includes(o.value);o.disabled=!open;
         o.textContent=o.textContent.replace(/ 🔒.*$/,"").replace(/ 🔓.*$/,"")+(open?" 🔓":" 🔒 unlock in Premium templates");});
-      note.innerHTML='Premium designs: <a href="templates.html">unlock via GCash (₱'+LI_TEMPLATES.PRICE+')</a> or <a href="templates.html">custom design in 24h (₱'+LI_TEMPLATES.CUSTOM_PRICE+')</a>.';
+      const selExp=LI_TEMPLATES.byId(sel.value)?LI_TEMPLATES.expiryFor(sel.value):null;
+      note.innerHTML='Premium designs: <a href="templates.html">unlock via GCash (₱'+LI_TEMPLATES.PRICE+')</a> or <a href="templates.html">custom design in 24h (₱'+LI_TEMPLATES.CUSTOM_PRICE+')</a>. Unlock is for one event — unlimited guest links, valid until 7 days after your event date.'+(selExp?' This template is valid until <strong>'+selExp.toLocaleDateString()+'</strong>.':'');
     }
-    refreshLocks();
+    refreshLocks();sel.addEventListener("change",refreshLocks);
     if(window.LI_TEMPLATES.refreshUnlocks)LI_TEMPLATES.refreshUnlocks().then(refreshLocks);
     const qd=new URLSearchParams(location.search).get("design");
     if(qd&&LI_TEMPLATES.byId(qd)){ if(LI_TEMPLATES.unlocked().includes(qd))sel.value=qd;

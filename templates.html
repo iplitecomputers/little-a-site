@@ -47,7 +47,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 .panel{background:#fff;border-radius:20px;padding:22px;margin:22px 0;box-shadow:0 6px 20px #0001}.hidden{display:none}img.qr{width:min(340px,90vw);border-radius:16px;display:block;margin:auto}
 .msg{font-weight:800}.small{font-size:.9rem;color:#666}</style></head><body><main>
 <div class="hero"><div class="crown">👑</div><h1>Premium Invitation Templates</h1>
-<p>20 exclusive designs with original artwork. Tap <strong>Preview full card</strong> to open the complete sample invitation — envelope, all sections, countdown and RSVP — with sample details only. Unlock to use your own details and get your shareable link. Premium templates are <strong>₱299 each</strong> via GCash — we confirm and unlock it for your account. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
+<p>20 exclusive designs with original artwork. Tap <strong>Preview full card</strong> to open the complete sample invitation — envelope, all sections, countdown and RSVP — with sample details only. Unlock to use your own details and get your shareable link. Premium templates are <strong>₱299 each</strong> via GCash — we confirm and unlock it for your account. <strong>Unlock for your event — valid until 7 days after your event date, unlimited guest links for that event.</strong> After that, the template locks again and guest links show a thank-you page. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
 <p><a href="invites.html">← Free designs</a> · <span id="who"></span></p></div>
 <div id="authBox" class="panel"><h2>Log in first</h2><p class="small">Your unlock is saved to your account.</p>
 <label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
@@ -59,7 +59,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 <h2>✦ Elegant Gold</h2><div class="grid" data-cat="gold"></div>
 
 <section id="payPanel" class="panel hidden"><h2 id="payTitle">Unlock template</h2>
-<p>1) Scan and pay <strong id="payAmount"></strong> via GCash.<br>2) Upload the payment screenshot + reference number.<br>3) We confirm manually (usually within a few hours) — then this template unlocks in your account. Message us on <a href="https://m.me/littleascreation" target="_blank">Messenger</a> after sending so we check faster.</p>
+<p>1) Scan and pay <strong id="payAmount"></strong> via GCash.<br>2) Upload the payment screenshot + reference number.<br>3) We confirm manually (usually within a few hours) — then this template unlocks in your account for your event — valid until 7 days after your event date, unlimited guest links for that event. Message us on <a href="https://m.me/littleascreation" target="_blank">Messenger</a> after sending so we check faster.</p>
 <img class="qr" id="qrImg" alt="GCash QR code"><p style="text-align:center" id="gcashInfo"></p>
 <label>GCash reference number<input id="refNo" placeholder="e.g. 1234567890123"></label>
 <label>Sender name / number<input id="sender" placeholder="Name or mobile used to pay"></label>
@@ -91,7 +91,8 @@ function render(){
  const un=LI_TEMPLATES.unlocked();
  document.querySelectorAll('.grid').forEach(g=>{g.innerHTML=LI_TEMPLATES.list.filter(t=>t.cat===g.dataset.cat).map(t=>{
   const open=un.includes(t.id);
-  return `<div class="card" style="background:linear-gradient(150deg,${t.main},${t.dark})"><span class="lock">${open?'🔓 Unlocked':'🔒 ₱'+LI_TEMPLATES.PRICE}</span><img class="art" loading="lazy" src="assets/premium/${t.id}.svg" alt="${t.name} original premium artwork"><div class="body"><h3>${t.icon} ${t.name}</h3><p>${t.desc}</p><div class="row"><a class="btn btn-ghost" href="invite.html?premium=${t.id}&preview=sample">👁 Preview full card</a>${open?`<a class="btn" href="admin.html?design=${t.id}">Use this design →</a>`:`<button onclick="pick('${t.id}')">Unlock via GCash</button>`}</div></div></div>`}).join('')});
+  const exp=open&&LI_TEMPLATES.expiryFor(t.id);
+  return `<div class="card" style="background:linear-gradient(150deg,${t.main},${t.dark})"><span class="lock">${open?'🔓 Unlocked'+(exp?' · valid until '+exp.toLocaleDateString():''):'🔒 ₱'+LI_TEMPLATES.PRICE}</span><img class="art" loading="lazy" src="assets/premium/${t.id}.svg" alt="${t.name} original premium artwork"><div class="body"><h3>${t.icon} ${t.name}</h3><p>${t.desc}</p><div class="row"><a class="btn btn-ghost" href="invite.html?premium=${t.id}&preview=sample">👁 Preview full card</a>${open?`<a class="btn" href="admin.html?design=${t.id}">Use this design →</a>`:`<button onclick="pick('${t.id}')">Unlock via GCash</button>`}</div></div></div>`}).join('')});
  const a=LI_AUTH.current();$('who').textContent=a?('Logged in as '+a.email):'Not logged in';$('authBox').classList.toggle('hidden',!!a);
 }
 window.pick=id=>{selected=LI_TEMPLATES.byId(id);$('payPanel').classList.remove('hidden');
@@ -123,7 +124,8 @@ $('submitCustom').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('cu
  }catch(e){$('customMsg').textContent='Could not save ('+e.message+'). Send details via Messenger: m.me/littleascreation'}};
 async function mine(){const box=$('mine');if(!LI_AUTH.current()){box.innerHTML='<p class="small">Log in to see requests.</p>';return}
  try{const pays=await LI_TEMPLATES.refreshUnlocks()||[],cus=await LI_TEMPLATES.listMine('customRequests').catch(()=>[]);
-  box.innerHTML=[...pays.map(r=>`<p>🔒 ${r.templateName||r.templateId} — <strong>${r.status}</strong>${r.status==='approved'?' · <a href="admin.html?design='+r.templateId+'">Use now →</a>':''}</p>`),
+  box.innerHTML=[...pays.map(r=>{const exp=r.templateId&&LI_TEMPLATES.expiryFor(r.templateId);const dead=r.status==='approved'&&LI_TEMPLATES.isExpired(r.templateId);
+   return `<p>${dead?'🔒':r.status==='approved'?'🔓':'🔒'} ${r.templateName||r.templateId} — <strong>${dead?'expired':r.status}</strong>${exp?' · valid until '+exp.toLocaleDateString():''}${r.status==='approved'&&!dead?' · <a href="admin.html?design='+r.templateId+'">Use now →</a>':dead?' · <button onclick="pick(\''+r.templateId+'\')">Unlock again ₱'+LI_TEMPLATES.PRICE+'</button>':''}</p>`}),
    ...cus.map(r=>`<p>🎨 Custom: ${r.theme} — <strong>${r.status}</strong> · due ${r.dueAt?new Date(r.dueAt).toLocaleString():''}</p>`)].join('')||'<p class="small">No requests yet.</p>';
   render();
  }catch(e){box.innerHTML='<p class="small">Status check unavailable yet ('+e.message+').</p>'}}
