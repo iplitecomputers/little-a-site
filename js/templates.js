@@ -54,7 +54,7 @@ function fields(o){const f={};Object.keys(o).forEach(k=>f[k]={stringValue:String
 function unfields(d){const o={};Object.entries((d&&d.fields)||{}).forEach(([k,v])=>o[k]=v.stringValue??v.integerValue??'');return o}
 async function fs(method,path,body){
  const cfg=window.LI_FIREBASE,auth=window.LI_AUTH&&LI_AUTH.current();
- const res=await fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/'+path+'?key='+cfg.apiKey,
+ const res=await fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/'+path+(path.includes('?')?'&':'?')+'key='+cfg.apiKey,
   {method,headers:Object.assign({'Content-Type':'application/json'},auth?{Authorization:'Bearer '+auth.idToken}:{}),body:body?JSON.stringify(body):undefined});
  const data=await res.json().catch(()=>({}));
  if(!res.ok)throw new Error(((data.error||{}).message)||('Firestore '+res.status));

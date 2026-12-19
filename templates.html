@@ -45,7 +45,7 @@ main{max-width:1080px;margin:auto;padding:22px}
 button,.btn{background:#b8860b;color:#fff;border:0;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
 input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;margin:5px 0 12px;box-sizing:border-box}
 .panel{background:#fff;border-radius:20px;padding:22px;margin:22px 0;box-shadow:0 6px 20px #0001}.hidden{display:none}img.qr{width:min(340px,90vw);border-radius:16px;display:block;margin:auto}
-.msg{font-weight:800}.small{font-size:.9rem;color:#666}</style></head><body><main>
+.msg{font-weight:800}.notify{background:#e8f3ff;border:2px solid #0084ff;border-radius:16px;padding:16px;margin-top:14px}.notify .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.btn-msgr{background:#0084ff!important;color:#fff!important}.notify textarea{width:100%;box-sizing:border-box}.small{font-size:.9rem;color:#666}</style></head><body><main>
 <div class="hero"><div class="crown">👑</div><h1>Premium Invitation Templates</h1>
 <p>20 exclusive designs with original artwork. Tap <strong>Preview full card</strong> to open the complete sample invitation — envelope, all sections, countdown and RSVP — with sample details only. Unlock to use your own details and get your shareable link. Premium templates are <strong>₱299 each</strong> via GCash — we confirm and unlock it for your account. <strong>Unlock for your event — valid until 7 days after your event date, unlimited guest links for that event.</strong> After that, the template locks again and guest links show a thank-you page. Custom design: <strong>₱499, delivered within 24 hours</strong> after payment confirmation.</p>
 <p><a href="invites.html">← Free designs</a> · <span id="who"></span></p></div>
@@ -59,12 +59,12 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 <h2>✦ Elegant Gold</h2><div class="grid" data-cat="gold"></div>
 
 <section id="payPanel" class="panel hidden"><h2 id="payTitle">Unlock template</h2>
-<p>1) Scan and pay <strong id="payAmount"></strong> via GCash.<br>2) Upload the payment screenshot + reference number.<br>3) We confirm manually (usually within a few hours) — then this template unlocks in your account for your event — valid until 7 days after your event date, unlimited guest links for that event. Message us on <a href="https://m.me/littleascreation" target="_blank">Messenger</a> after sending so we check faster.</p>
+<p>1) Scan and pay <strong id="payAmount"></strong> via GCash.<br>2) Upload the payment screenshot + reference number.<br>3) We confirm manually (usually within a few hours) — then this template unlocks in your account for your event — valid until 7 days after your event date, unlimited guest links for that event. Message us on <a href="https://m.me/juriz1991" target="_blank">Messenger</a> after sending so we check faster.</p>
 <img class="qr" id="qrImg" alt="GCash QR code"><p style="text-align:center" id="gcashInfo"></p>
 <label>GCash reference number<input id="refNo" placeholder="e.g. 1234567890123"></label>
 <label>Sender name / number<input id="sender" placeholder="Name or mobile used to pay"></label>
 <label>Payment proof screenshot<input id="proof" type="file" accept="image/*"></label>
-<button id="submitPay">Send payment proof</button><p class="msg" id="payMsg"></p></section>
+<button id="submitPay">Send payment proof</button> <a class="btn btn-msgr" href="https://m.me/juriz1991" target="_blank" rel="noopener">💬 Message us on Messenger</a><p class="msg" id="payMsg"></p><div id="payNotify"></div></section>
 
 <section class="panel"><h2>🎨 Custom design — ₱499, 24-hour delivery</h2>
 <p>Tell us the theme you want (character, colors, occasion). We design it within <strong>24 hours after payment is confirmed</strong>, and every approved custom design is saved as a new template you can reuse.</p>
@@ -73,7 +73,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radiu
 <label>Your Messenger username<input id="customMessenger" placeholder="so we can send your design"></label>
 <label>GCash reference number (pay ₱499 to the QR above — tap any template to see it)<input id="customRef"></label>
 <label>Payment proof screenshot<input id="customProof" type="file" accept="image/*"></label>
-<button id="submitCustom">Send custom request</button><p class="msg" id="customMsg"></p></section>
+<button id="submitCustom">Send custom request</button> <a class="btn btn-msgr" href="https://m.me/juriz1991" target="_blank" rel="noopener">💬 Message us on Messenger</a><p class="small">After sending, copy your request details and paste them in Messenger so we get notified and confirm your payment fast.</p><p class="msg" id="customMsg"></p><div id="customNotify"></div></section>
 
 <section class="panel"><h2>My requests</h2><button id="refreshBtn">Refresh status</button><div id="mine"></div></section>
 </main>
@@ -87,6 +87,14 @@ function compress(file,cb){if(!file)return cb('');const img=new Image(),url=URL.
  img.src=url}
 $('proof').onchange=e=>compress(e.target.files[0],d=>proofData=d);
 $('customProof').onchange=e=>compress(e.target.files[0],d=>customProofData=d);
+
+function showNotify(boxId,text){
+ const box=$(boxId);
+ box.innerHTML='<div class="notify"><strong>📩 Last step: send your details to us on Messenger so we can confirm fast!</strong><textarea rows="7" readonly></textarea><div class="row"><button type="button" class="copyBtn">📋 Copy my request details</button><a class="btn btn-msgr" href="https://m.me/juriz1991" target="_blank" rel="noopener">💬 Open Messenger</a></div><p class="small">Tap Copy, open Messenger, then paste and send. Do not send your proof screenshot again unless we ask.</p></div>';
+ box.querySelector('textarea').value=text;
+ box.querySelector('.copyBtn').onclick=async e=>{try{await navigator.clipboard.writeText(text);e.target.textContent='✅ Copied! Paste it in Messenger'}catch(err){box.querySelector('textarea').select();document.execCommand('copy');e.target.textContent='✅ Copied! Paste it in Messenger'}};
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+}
 function render(){
  const un=LI_TEMPLATES.unlocked();
  document.querySelectorAll('.grid').forEach(g=>{g.innerHTML=LI_TEMPLATES.list.filter(t=>t.cat===g.dataset.cat).map(t=>{
@@ -108,9 +116,10 @@ $('submitPay').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('payMs
   await LI_TEMPLATES.fs('POST','paymentRequests?documentId='+id,LI_TEMPLATES.fields({
    ownerUid:a.uid,ownerEmail:a.email,templateId:selected.id,templateName:selected.name,amount:String(LI_TEMPLATES.PRICE),
    refNo:$('refNo').value.trim(),sender:$('sender').value.trim(),proof:proofData,status:'pending',createdAt:new Date().toISOString()}));
-  $('payMsg').textContent='✅ Sent! Request '+id+'. Message us on Messenger so we confirm faster. Check status below.';
+  $('payMsg').textContent='✅ Sent! Request '+id+'. Check status below.';
+  showNotify('payNotify',['Hello Little A\'s Creation! I paid for a premium template.','Type: Premium template — '+selected.name+' (₱'+LI_TEMPLATES.PRICE+')','GCash reference: '+$('refNo').value.trim(),'Sender: '+($('sender').value.trim()||'-'),'Email: '+a.email,'Request ID: '+id,'Date: '+new Date().toLocaleString()].join('\n'));
   mine();
- }catch(e){$('payMsg').textContent='Could not save ('+e.message+'). Please send proof + reference via Messenger instead: m.me/littleascreation'}}
+ }catch(e){$('payMsg').textContent='Could not save ('+e.message+'). Please send proof + reference via Messenger instead: m.me/juriz1991'}}
 $('submitCustom').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('customMsg').textContent='Log in first.';
  if(!$('customTheme').value.trim())return $('customMsg').textContent='Describe your desired design.';
  $('customMsg').textContent='Sending…';const due=new Date(Date.now()+24*3600*1000);
@@ -120,8 +129,9 @@ $('submitCustom').onclick=async()=>{const a=LI_AUTH.current();if(!a)return $('cu
    messenger:$('customMessenger').value.trim(),amount:String(LI_TEMPLATES.CUSTOM_PRICE),refNo:$('customRef').value.trim(),
    proof:customProofData,status:'pending-payment',dueAt:due.toISOString(),createdAt:new Date().toISOString(),savedTemplateId:''}));
   $('customMsg').textContent='✅ Request '+id+' sent. 24-hour delivery starts once payment is confirmed (target: '+due.toLocaleString()+').';
+  showNotify('customNotify',['Hello Little A\'s Creation! I sent a custom design request and paid.','Type: Custom design (₱'+LI_TEMPLATES.CUSTOM_PRICE+')','Theme: '+$('customTheme').value.trim(),'Occasion: '+$('customOccasion').value,'My Messenger: '+($('customMessenger').value.trim()||'-'),'GCash reference: '+($('customRef').value.trim()||'-'),'Email: '+a.email,'Request ID: '+id,'Date: '+new Date().toLocaleString()].join('\n'));
   mine();
- }catch(e){$('customMsg').textContent='Could not save ('+e.message+'). Send details via Messenger: m.me/littleascreation'}};
+ }catch(e){$('customMsg').textContent='Could not save ('+e.message+'). Send details via Messenger: m.me/juriz1991'}};
 async function mine(){const box=$('mine');if(!LI_AUTH.current()){box.innerHTML='<p class="small">Log in to see requests.</p>';return}
  try{const pays=await LI_TEMPLATES.refreshUnlocks()||[],cus=await LI_TEMPLATES.listMine('customRequests').catch(()=>[]);
   box.innerHTML=[...pays.map(r=>{const exp=r.templateId&&LI_TEMPLATES.expiryFor(r.templateId);const dead=r.status==='approved'&&LI_TEMPLATES.isExpired(r.templateId);
