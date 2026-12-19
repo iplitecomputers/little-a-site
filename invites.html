@@ -63,17 +63,17 @@ footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
 </main>
 <script src="js/firebase-config.js"></script><script src="js/auth.js"></script>
 <script>
-const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex","gold"].includes(q.get("design"))?q.get("design"):"unisex";
+const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex","gold"].includes(q.get("design"))?q.get("design"):null;
 if(code){
   document.getElementById("guestView").classList.remove("hidden");
-  document.getElementById("openInvite").href="invite.html?i="+encodeURIComponent(code)+"&design="+design;
+  document.getElementById("openInvite").href="invite.html?i="+encodeURIComponent(code)+(design?"&design="+design:""); // no design param: invite uses the design stored in the doc
 }else{
   document.getElementById("creatorView").classList.remove("hidden");
   const me=window.LI_AUTH&&LI_AUTH.current();
   if(me){
     document.getElementById("authBox").classList.add("hidden");
     const p=document.getElementById("loggedIn");p.classList.remove("hidden");
-    p.innerHTML="Logged in as <strong></strong> · <a class='btn' href='admin.html?design="+design+"'>Create my invitation →</a> ";
+    p.innerHTML="Logged in as <strong></strong> · <a class='btn' href='admin.html?design="+(design||"unisex")+"'>Create my invitation →</a> ";
     p.querySelector("strong").textContent=me.email;
     const out=document.createElement("button");out.className="btn ghost";out.textContent="Log out";
     out.onclick=()=>{LI_AUTH.logout();location.reload()};p.appendChild(out);
@@ -85,7 +85,7 @@ if(code){
     try{
       const email=document.getElementById("authEmail").value.trim(),pw=document.getElementById("authPassword").value;
       await (mode==="signup"?LI_AUTH.signup(email,pw):LI_AUTH.login(email,pw));
-      location.href="admin.html?design="+design;
+      location.href="admin.html?design="+(design||"unisex");
     }catch(err){msg.textContent=err.message}
   });
 }
