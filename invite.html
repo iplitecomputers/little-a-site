@@ -9,7 +9,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;800&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/rsvp.css">
@@ -36,13 +36,107 @@
         }
     </style>
 <style>
-body[data-design=boy]{--accent:#1e3a5f;--accent2:#c9a227;background:linear-gradient(160deg,#eef3f9,#fff8e6)}
-body[data-design=girl]{--accent:#9d2c5a;--accent2:#e8a2bf;background:linear-gradient(160deg,#fff0f5,#fffaf4)}
-body[data-design=unisex]{--accent:#5a6b57;--accent2:#c9a227;background:linear-gradient(160deg,#f7f3e8,#eef3ee)}
-.design-picker{position:fixed;top:12px;right:12px;z-index:99;background:#fff;border:1px solid #ddd;border-radius:999px;padding:6px;box-shadow:0 4px 20px rgba(0,0,0,.12)}
-.design-picker button{border:0;background:transparent;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700}
-.design-picker button.on{background:var(--accent,#5a6b57);color:#fff}
-</style><script>document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search);let d=q.get('design')||'unisex';if(!['boy','girl','unisex'].includes(d))d='unisex';document.body.dataset.design=d;const bar=document.createElement('div');bar.className='design-picker';bar.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}" class="${x==d?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');document.body.appendChild(bar);bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.design=b.dataset.d;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));const u=new URL(location);u.searchParams.set('design',b.dataset.d);history.replaceState({},'',u)}})</script></head>
+/* ===== Three genuinely different elegant designs (2026-12-19 fix) =====
+   Previously only the page tint changed; envelope/letter/buttons stayed
+   hardcoded pink-peach in css/style.css, so all three looked the same. */
+.design-picker{position:fixed;top:12px;right:12px;z-index:99;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.design-picker button{border:0;background:transparent;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:800;font-family:Nunito,sans-serif}
+body[data-design=boy] .design-picker button.on{background:#16294d;color:#f3d27a}
+body[data-design=girl] .design-picker button.on{background:#b03a6b;color:#fff}
+body[data-design=unisex] .design-picker button.on{background:#5a6b57;color:#fff}
+.letter::after{display:block;font-size:1.5rem;line-height:1;margin-top:12px}
+body[data-design] .letter-kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+body[data-design] .mascot{background:#fff}
+
+/* ---- BOY: midnight navy + gold, celestial prince, sharp & classic ---- */
+body[data-design=boy]{color:#f5ecd7;background:
+ radial-gradient(circle at 12% 18%,rgba(243,210,122,.95) 0 2px,transparent 3px),
+ radial-gradient(circle at 84% 10%,rgba(243,210,122,.9) 0 2px,transparent 3px),
+ radial-gradient(circle at 70% 30%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 22% 78%,rgba(243,210,122,.8) 0 2px,transparent 3px),
+ radial-gradient(circle at 92% 72%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),
+ radial-gradient(ellipse at 50% 0%,#2b4a7d 0%,#16294d 55%,#0c1830 100%)}
+body[data-design=boy].invite-page::before,body[data-design=boy].invite-page::after{background:radial-gradient(circle,#f3d27a,#b8860b);opacity:.9}
+body[data-design=boy] .eyebrow{color:#f3d27a}
+body[data-design=boy] .brand{font-family:"Playfair Display",serif}
+body[data-design=boy] .brand .c1,body[data-design=boy] .brand .c3,body[data-design=boy] .brand .c5{color:#f5ecd7}
+body[data-design=boy] .brand .c2,body[data-design=boy] .brand .c4,body[data-design=boy] .brand .c6{color:#e9c45c}
+body[data-design=boy] .mascot{box-shadow:0 0 0 3px #c9a227,0 10px 24px rgba(0,0,0,.45)}
+body[data-design=boy] .envelope-back{background:#0f2040;box-shadow:0 24px 44px rgba(0,0,0,.5)}
+body[data-design=boy] .envelope-front{background:linear-gradient(145deg,#24406e,#13294f);outline:2px solid rgba(201,162,39,.65);outline-offset:-10px}
+body[data-design=boy] .envelope-flap{background:linear-gradient(145deg,#2e4f84,#16294d);outline:2px solid rgba(201,162,39,.65);outline-offset:-10px}
+body[data-design=boy] .letter{background:linear-gradient(180deg,#fffdf4,#f7efdb);color:#1c2c4c;border:2px solid #c9a227;border-radius:4px}
+body[data-design=boy] .letter::before{background:linear-gradient(90deg,#16294d,#c9a227,#16294d);height:8px}
+body[data-design=boy] .letter::after{content:"♛";color:#b8860b}
+body[data-design=boy] .letter-kicker{color:#8a6d1f}
+body[data-design=boy] .letter h2{font-family:"Playfair Display",serif;color:#16294d}
+body[data-design=boy] .color-rule{background:linear-gradient(90deg,transparent,#c9a227,transparent);height:2px;width:110px}
+body[data-design=boy] .event-date{color:#8a6d1f;font-family:"Playfair Display",serif}
+body[data-design=boy] .map-link{color:#24406e}
+body[data-design=boy] .button-gold{background:linear-gradient(135deg,#24406e,#0f2040);color:#f3d27a;box-shadow:0 8px 18px rgba(0,0,0,.4);border-radius:4px}
+body[data-design=boy] .button-outline{background:transparent;color:#f3d27a;border:2px solid #c9a227;border-radius:4px}
+body[data-design=boy] .button-outline:hover{background:rgba(201,162,39,.16)}
+body[data-design=boy] .hint,body[data-design=boy] .footer-note,body[data-design=boy] .powered-label{color:#d9cfae}
+body[data-design=boy] .wax-seal{filter:drop-shadow(0 0 10px rgba(201,162,39,.8))}
+
+/* ---- GIRL: blush + rose, floral script, soft scalloped ---- */
+body[data-design=girl]{color:#6d2447;background:
+ radial-gradient(circle at 8% 12%,rgba(232,162,191,.55) 0 46px,transparent 47px),
+ radial-gradient(circle at 94% 8%,rgba(255,205,224,.7) 0 60px,transparent 61px),
+ radial-gradient(circle at 88% 88%,rgba(232,162,191,.45) 0 52px,transparent 53px),
+ radial-gradient(circle at 5% 90%,rgba(255,214,232,.65) 0 42px,transparent 43px),
+ linear-gradient(160deg,#fff5f9,#ffe3ee 55%,#fffaf4)}
+body[data-design=girl].invite-page::before{background:radial-gradient(circle,#ffb7d1,#e87aa8)}
+body[data-design=girl].invite-page::after{background:radial-gradient(circle,#ffd6e8,#f2a4c4)}
+body[data-design=girl] .eyebrow{color:#b03a6b}
+body[data-design=girl] .brand{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.8rem)}
+body[data-design=girl] .brand .c1,body[data-design=girl] .brand .c3,body[data-design=girl] .brand .c5{color:#b03a6b}
+body[data-design=girl] .brand .c2,body[data-design=girl] .brand .c4,body[data-design=girl] .brand .c6{color:#e87aa8}
+body[data-design=girl] .mascot{box-shadow:0 0 0 3px #f2a4c4,0 10px 22px rgba(176,58,107,.3)}
+body[data-design=girl] .envelope-back{background:#f6b8d0;box-shadow:0 22px 40px rgba(176,58,107,.28)}
+body[data-design=girl] .envelope-front{background:linear-gradient(145deg,#ffd9e8,#f79ec2);outline:2px dashed rgba(255,255,255,.9);outline-offset:-10px}
+body[data-design=girl] .envelope-flap{background:linear-gradient(145deg,#ffe9f2,#f9b8d2);outline:2px dashed rgba(255,255,255,.9);outline-offset:-10px}
+body[data-design=girl] .letter{background:#fffdfd;color:#6d2447;border:3px double #e87aa8;border-radius:30px}
+body[data-design=girl] .letter::before{background:radial-gradient(circle at 10px -4px,transparent 11px,#f79ec2 12px);background-size:22px 14px;height:14px;border-radius:30px 30px 0 0}
+body[data-design=girl] .letter::after{content:"✿  ❀  ✿";color:#e87aa8;font-size:1.1rem;letter-spacing:.3em}
+body[data-design=girl] .letter-kicker{color:#c2527f}
+body[data-design=girl] .letter h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(2.1rem,8vw,2.9rem);color:#9d2c5a}
+body[data-design=girl] .color-rule{background:linear-gradient(90deg,#f2a4c4,#b03a6b,#f2a4c4);width:90px}
+body[data-design=girl] .event-date{color:#b03a6b}
+body[data-design=girl] .map-link{color:#9d2c5a}
+body[data-design=girl] .button-gold{background:linear-gradient(135deg,#e87aa8,#b03a6b);color:#fff;box-shadow:0 8px 18px rgba(176,58,107,.35)}
+body[data-design=girl] .button-outline{background:#fff;color:#b03a6b;border:2px solid #f2a4c4}
+body[data-design=girl] .button-outline:hover{background:#fff0f6}
+body[data-design=girl] .hint,body[data-design=girl] .footer-note,body[data-design=girl] .powered-label{color:#9c5b78}
+
+/* ---- UNISEX: cream + sage, botanical arch, calm minimal ---- */
+body[data-design=unisex]{color:#3f4a3c;background:
+ radial-gradient(ellipse at 15% 0%,rgba(143,169,132,.35),transparent 45%),
+ radial-gradient(ellipse at 90% 100%,rgba(201,162,39,.18),transparent 45%),
+ linear-gradient(170deg,#fbf7ec,#eef2e6 60%,#f7f3e8)}
+body[data-design=unisex].invite-page::before{background:linear-gradient(135deg,#8fa984,#5a6b57);border-radius:0 60% 0 60%}
+body[data-design=unisex].invite-page::after{background:linear-gradient(135deg,#cdbb8a,#a98f4e);border-radius:60% 0 60% 0}
+body[data-design=unisex] .eyebrow{color:#6d7f66}
+body[data-design=unisex] .brand{font-family:"Cormorant Garamond",serif;font-weight:700;letter-spacing:.06em}
+body[data-design=unisex] .brand .c1,body[data-design=unisex] .brand .c3,body[data-design=unisex] .brand .c5{color:#5a6b57}
+body[data-design=unisex] .brand .c2,body[data-design=unisex] .brand .c4,body[data-design=unisex] .brand .c6{color:#a98f4e}
+body[data-design=unisex] .mascot{box-shadow:0 0 0 3px #8fa984,0 10px 22px rgba(90,107,87,.3)}
+body[data-design=unisex] .envelope-back{background:#aebfa4;box-shadow:0 22px 40px rgba(90,107,87,.3)}
+body[data-design=unisex] .envelope-front{background:linear-gradient(145deg,#dfe8d4,#b7c8ab);outline:1.5px solid rgba(90,107,87,.55);outline-offset:-10px}
+body[data-design=unisex] .envelope-flap{background:linear-gradient(145deg,#eef3e4,#c4d4b8);outline:1.5px solid rgba(90,107,87,.55);outline-offset:-10px}
+body[data-design=unisex] .letter{background:linear-gradient(180deg,#fffef9,#f8f4e8);color:#3f4a3c;border:1.5px solid #8fa984;border-radius:130px 130px 18px 18px;padding-top:44px}
+body[data-design=unisex] .letter::before{background:linear-gradient(90deg,#8fa984,#cdbb8a,#8fa984);height:5px}
+body[data-design=unisex] .letter::after{content:"❦";color:#7d9273}
+body[data-design=unisex] .letter-kicker{color:#7d9273}
+body[data-design=unisex] .letter h2{font-family:"Cormorant Garamond",serif;font-size:clamp(1.9rem,7vw,2.6rem);color:#46543f}
+body[data-design=unisex] .color-rule{background:linear-gradient(90deg,transparent,#8fa984,transparent);height:2px;width:110px}
+body[data-design=unisex] .event-date{color:#5a6b57;font-family:"Cormorant Garamond",serif;font-size:1.3rem}
+body[data-design=unisex] .map-link{color:#5a6b57}
+body[data-design=unisex] .button-gold{background:linear-gradient(135deg,#7d9273,#4c5c48);color:#fff;box-shadow:0 8px 18px rgba(90,107,87,.35)}
+body[data-design=unisex] .button-outline{background:#fffef9;color:#4c5c48;border:2px solid #8fa984}
+body[data-design=unisex] .button-outline:hover{background:#eef2e6}
+body[data-design=unisex] .hint,body[data-design=unisex] .footer-note,body[data-design=unisex] .powered-label{color:#6d7f66}
+</style><script>document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search);let d=q.get('design')||'unisex';if(!['boy','girl','unisex'].includes(d))d='unisex';document.body.dataset.design=d;document.title='Little Invites | '+({boy:'Elegant Boy — Navy & Gold',girl:'Elegant Girl — Blush & Rose',unisex:'Elegant Unisex — Cream & Sage'}[d]);const bar=document.createElement('div');bar.className='design-picker';bar.innerHTML=['boy','girl','unisex'].map(x=>`<button data-d="${x}" class="${x==d?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');document.body.appendChild(bar);bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.design=b.dataset.d;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));const u=new URL(location);u.searchParams.set('design',b.dataset.d);history.replaceState({},'',u)}})</script></head>
 
 <body class="invite-page">
 

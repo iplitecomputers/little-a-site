@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Invites | Free E-Invitations by Little A's Creation</title>
 <meta name="description" content="Create a free elegant e-invitation — boy, girl, or unisex design. Sign up, add your event details, share one link, guests RSVP in a tap.">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Nunito,sans-serif;color:#3d2430;background:linear-gradient(160deg,#fff7ee,#ffeef5)}
 .wrap{max-width:980px;margin:auto;padding:36px 20px 60px;text-align:center}
@@ -12,9 +12,12 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(2.2rem,6vw,3.6rem);color
 .designs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:26px 0}
 .card{background:#fff;border-radius:24px;padding:28px 20px;box-shadow:0 14px 36px rgba(91,33,68,.14);text-decoration:none;color:inherit;border:3px solid transparent}
 .card:hover{border-color:#e8a2bf}.card h2{font-family:"Playfair Display",serif;margin:.3em 0}
-.boy{background:linear-gradient(160deg,#eef3f9,#fff8e6)}.boy h2{color:#1e3a5f}
-.girl{background:linear-gradient(160deg,#fff0f5,#fff)}.girl h2{color:#9d2c5a}
-.unisex{background:linear-gradient(160deg,#f7f3e8,#eef3ee)}.unisex h2{color:#5a6b57}
+.mini{height:120px;border-radius:16px;margin-bottom:14px;display:grid;place-items:center;font-size:2.4rem;position:relative;overflow:hidden}
+.mini::after{content:"";position:absolute;inset:auto 0 0 0;height:52%;clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%)}
+.boy{background:#fff}.boy h2{color:#16294d}.boy .mini{background:radial-gradient(ellipse at 50% 0%,#2b4a7d,#0c1830);color:#f3d27a;border:2px solid #c9a227;border-radius:6px}.boy .mini::after{background:linear-gradient(145deg,#24406e,#13294f);outline:2px solid rgba(201,162,39,.7);outline-offset:-8px}
+.girl{background:#fff}.girl h2{color:#9d2c5a;font-family:"Great Vibes",cursive;font-size:2.2rem;font-weight:400}.girl .mini{background:linear-gradient(160deg,#fff0f6,#ffd9e8);color:#b03a6b;border:3px double #e87aa8;border-radius:30px}.girl .mini::after{background:linear-gradient(145deg,#ffd9e8,#f79ec2)}
+.unisex{background:#fff}.unisex h2{color:#46543f;font-family:"Cormorant Garamond",serif;font-size:1.9rem}.unisex .mini{background:linear-gradient(170deg,#fbf7ec,#dfe8d4);color:#5a6b57;border:1.5px solid #8fa984;border-radius:70px 70px 16px 16px}.unisex .mini::after{background:linear-gradient(145deg,#dfe8d4,#b7c8ab)}
+.preview{display:inline-block;margin-top:10px;font-weight:800;text-decoration:underline}
 .btn{display:inline-block;background:#9d2c5a;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:800;cursor:pointer;text-decoration:none;font-size:1rem}
 .btn.ghost{background:#fff;color:#9d2c5a;border:2px solid #e8a2bf}
 .auth{background:#fff;border-radius:24px;box-shadow:0 14px 36px rgba(91,33,68,.14);max-width:440px;margin:28px auto;padding:28px;text-align:left}
@@ -38,9 +41,9 @@ footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
   <h1>Free elegant e-invitations</h1>
   <p class="lead">Pick a design, sign up or log in, add your event details, and share one link with your guests. They open it on any phone and RSVP in a tap — no printing, no postage.</p>
   <div class="designs">
-    <a class="card boy" href="admin.html?design=boy"><div>♛</div><h2>Elegant Boy</h2><p>Navy &amp; gold, classic and refined.</p><strong>Use this design →</strong></a>
-    <a class="card girl" href="admin.html?design=girl"><div>✿</div><h2>Elegant Girl</h2><p>Blush &amp; rose, soft and sweet.</p><strong>Use this design →</strong></a>
-    <a class="card unisex" href="admin.html?design=unisex"><div>♡</div><h2>Elegant Unisex</h2><p>Cream &amp; sage, for any celebration.</p><strong>Use this design →</strong></a>
+    <div class="card boy"><div class="mini">♛</div><h2>Elegant Boy</h2><p>Midnight navy &amp; gold, celestial prince — classic and refined.</p><a class="preview" href="invite.html?design=boy">👁 Preview</a> · <a class="preview" href="admin.html?design=boy">Use this design →</a></div>
+    <div class="card girl"><div class="mini">✿</div><h2>Elegant Girl</h2><p>Blush &amp; rose floral script — soft and sweet.</p><a class="preview" href="invite.html?design=girl">👁 Preview</a> · <a class="preview" href="admin.html?design=girl">Use this design →</a></div>
+    <div class="card unisex"><div class="mini">❦</div><h2>Elegant Unisex</h2><p>Cream &amp; sage botanical arch — for any celebration.</p><a class="preview" href="invite.html?design=unisex">👁 Preview</a> · <a class="preview" href="admin.html?design=unisex">Use this design →</a></div>
   </div>
   <div class="auth" id="authBox">
     <h2>Sign up or log in</h2>
