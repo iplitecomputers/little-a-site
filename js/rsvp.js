@@ -4,7 +4,7 @@
 // Works alongside js/main.js (it reads the guest name and
 // event title from the page, so it does not depend on how
 // main.js reads the URL).
-// Guest replies go to https://m.me/littleascreation
+// Guest replies go to the HOST's Messenger (saved in the invitation).
 // =========================================================
 
 (function () {
@@ -23,12 +23,17 @@
         return t || fallback;
     }
 
-    function hostPhone() {
-        // Short links: number comes from the saved invitation (invite-loader.js).
-        // Old long links: number comes from ?phone= in the address.
-        var raw = (window.LI_INVITE && window.LI_INVITE.phone) ||
-                  new URLSearchParams(window.location.search).get("phone") || "";
-        return raw.replace(/\D/g, "").replace(/^00/, "");
+    function hostMessenger() {
+        // Short links: host Messenger comes from the saved invitation.
+        // Long links: ?messenger= (or old ?phone=) in the address.
+        var q = new URLSearchParams(window.location.search);
+        var raw = (window.LI_INVITE && (window.LI_INVITE.messenger || window.LI_INVITE.phone)) ||
+                  q.get("messenger") || q.get("phone") || "";
+        var v = String(raw).trim().replace(/^@+/, "");
+        var m = v.match(/(?:m\.me|messenger\.com\/t|facebook\.com)\/([A-Za-z0-9.]+)/i);
+        if (m) v = m[1];
+        if (!/^[A-Za-z0-9.]+$/.test(v)) return "https://m.me/littleascreation";
+        return "https://m.me/" + v;
     }
 
     function buildMessage() {
@@ -138,7 +143,7 @@
     }
 
     function sendReply() {
-        var url = "https://m.me/littleascreation?text=" + encodeURIComponent(buildMessage());
+        var url = hostMessenger() + "?text=" + encodeURIComponent(buildMessage());
         var opened = window.open(url, "_blank", "noopener");
         if (!opened) { window.location.href = url; return; }  // popup blocked → same tab
         showThanks();

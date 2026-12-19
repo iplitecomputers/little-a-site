@@ -208,7 +208,7 @@ setInterval(()=>{if(!target)return;let ms=Math.max(0,target-Date.now());
  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
  cD.textContent=d;cH.textContent=String(h).padStart(2,'0');cM.textContent=String(m).padStart(2,'0');cS.textContent=String(sec).padStart(2,'0')},1000);
 /* data: URL params (long link) then Firestore short link */
-['guest','title','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
+['guest','title','messenger','phone','celebrant','subtitle','message','date','dateISO','venue','ceremonyVenue','ceremonyTime','receptionVenue','receptionTime','map','photo','music','dress','gifts','ninong','ninang'].forEach(k=>{if(q.get(k))D[k]=q.get(k)});
 applyDesign();render();
 const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 if(code&&window.LI_FIREBASE){
@@ -246,7 +246,14 @@ document.getElementById('enterBtn').onclick=()=>{
 /* RSVP Messenger */
 function rsvp(yes){const msg=yes?`Hello! This is ${D.guest||'a guest'}. I'm happy to accept the invitation to ${D.celebrant||D.title||'your event'} (${D.subtitle||''}). 🎉`
  :`Hello! This is ${D.guest||'a guest'}. Thank you for inviting me to ${D.celebrant||D.title||'your event'}. Unfortunately I can't attend. 💛`;
- window.open('https://m.me/littleascreation?text='+encodeURIComponent(msg),'_blank','noopener')}
+ const host=normalizeMessenger(D.messenger||D.phone)||'https://m.me/littleascreation';
+ window.open(host+'?text='+encodeURIComponent(msg),'_blank','noopener')}
+function normalizeMessenger(raw){let v=String(raw||'').trim();if(!v)return '';
+ v=v.replace(/^@+/,'');
+ const m=v.match(/(?:m\.me|messenger\.com\/t|facebook\.com)\/([A-Za-z0-9.]+)/i);
+ if(m)v=m[1]; else if(/^[A-Za-z0-9.]+$/.test(v))v=v; else return '';
+ if(['profile.php','pages','groups','events','share'].includes(v.toLowerCase()))return '';
+ return 'https://m.me/'+v}
 document.getElementById('rsvpYes').onclick=()=>rsvp(true);
 document.getElementById('rsvpNo').onclick=()=>rsvp(false);
 </script></body></html>

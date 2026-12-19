@@ -34,12 +34,25 @@ const noteText     = generatedBox.querySelector(".generated-note");
 let statusTimer = null;
 
 // ---------- helpers ----------
+// Accepts "username", "@username", "m.me/username",
+            // "https://m.me/username", "facebook.com/username" -> "https://m.me/username"
+function normalizeMessenger(raw) {
+    let v = String(raw || "").trim().replace(/^@+/, "");
+    if (!v) return "";
+    const m = v.match(/(?:m\.me|messenger\.com\/t|facebook\.com)\/([A-Za-z0-9.]+)/i);
+    if (m) v = m[1];
+    else if (!/^[A-Za-z0-9.]+$/.test(v)) return "";
+    if (["profile.php","pages","groups","events","share"].includes(v.toLowerCase())) return "";
+    return "https://m.me/" + v;
+}
+
 function getValue(id) {
     const field = document.getElementById(id);
     if (!field) return "";
     const value = field.value.trim();
-
-    if (id === "phone") return "https://m.me/littleascreation";
+    if (id === "phone") return normalizeMessenger(value);
+    if (["photo","music","map"].includes(id) && value && !/^https?:\/\//i.test(value))
+        return "https://" + value;
     return value;
 }
 
@@ -86,6 +99,7 @@ function showStatus(text) {
 // ---------- old long link (fallback only) ----------
 function buildLongUrl() {
     const url = new URL("invite.html", window.location.href);
+    url.searchParams.set("design", (document.getElementById("design")||{}).value || "unisex");
     Object.keys(PARAM_NAMES).forEach(function (id) {
         const value = getValue(id);
         if (value !== "") url.searchParams.set(PARAM_NAMES[id], value);
@@ -133,7 +147,17 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if(!window.LI_AUTH||!LI_AUTH.current()){alert("Please sign up or log in first to create an invitation.");document.getElementById("authCard").scrollIntoView({behavior:"smooth"});return;}
 
-    const phoneDigits = "https://m.me/littleascreation";
+    const phoneDigits = getValue("phone");
+    if (!phoneDigits) {
+        const f = document.getElementById("phone");
+        f.setCustomValidity("Enter the host's Messenger username, e.g. littleascreation or m.me/yourusername");
+        f.reportValidity(); f.focus(); return;
+    }
+    document.getElementById("phone").setCustomValidity("");
+    try { localStorage.setItem("li_host_messenger", document.getElementById("phone").value.trim()); } catch(e) {}
+    if (!getValue("guest")) document.getElementById("guest").value = "Guest";
+    if (!getValue("title")) document.getElementById("title").value =
+        getValue("celebrant") ? getValue("celebrant") + "'s Celebration" : "You're Invited";
 
     let finalUrl;
 
@@ -171,10 +195,14 @@ form.addEventListener("submit", async function (event) {
             noteText.textContent =
                 "Short link ready. Send it to your guest; the details are stored safely online.";
         } catch (error) {
+            // Never leave the host with no link: fall back to the long link
+            // (all details in the URL) and say plainly what happened.
             console.error(error);
-            alert("Sorry, the short link could not be created.\n\n" + error.message +
-                  "\n\nCheck js/firebase-config.js and your Firebase rules.");
-            return;
+            finalUrl = buildLongUrl();
+            noteText.textContent =
+                "Your invitation link is ready below (long link). The short-link " +
+                "save did not go through (" + error.message + "), but this link " +
+                "works the same — copy or share it to your guest.";
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = originalLabel;
@@ -214,8 +242,33 @@ copyButton.addEventListener("click", async function () {
     }
 });
 
-document.getElementById("phone").addEventListener("input", function (e) {
-    e.target.setCustomValidity("");
+const phoneField = document.getElementById("phone");
+try {
+    const savedHost = localStorage.getItem("li_host_messenger");
+    if (savedHost) phoneField.value = savedHost;
+} catch(e) {}
+function updateMessengerHint() {
+    const hint = document.getElementById("messengerHint");
+    const url = normalizeMessenger(phoneField.value);
+    if (hint) hint.textContent = url
+        ? "Guest RSVP replies will open the host's Messenger: " + url.replace("https://","")
+        : "Type the host's Messenger username or paste their m.me / Facebook profile link.";
+}
+phoneField.addEventListener("input", function (e) {
+    e.target.setCustomValidity(""); updateMessengerHint();
+});
+updateMessengerHint();
+
+const shareButton = document.getElementById("shareButton");
+if (shareButton) shareButton.addEventListener("click", async function () {
+    const text = urlInput.value;
+    if (!text) return;
+    if (navigator.share) {
+        try { await navigator.share({ title: "You're Invited!", text: "You're invited! Open your invitation:", url: text }); }
+        catch(e) { /* user cancelled */ }
+    } else {
+        copyButton.click();
+    }
 });
 
 urlInput.addEventListener("focus", function () { urlInput.select(); });
