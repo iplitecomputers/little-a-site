@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://littleascreation.online/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://littleascreation.online/invites.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://littleascreation.online/templates.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://littleascreation.online/invite.html?design=boy</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://littleascreation.online/invite.html?design=girl</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://littleascreation.online/invite.html?design=unisex</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://littleascreation.online/invite.html?design=gold</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+</urlset>

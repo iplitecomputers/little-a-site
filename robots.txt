@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /payments-admin.html
+Disallow: /admin.html
+
+Sitemap: https://littleascreation.online/sitemap.xml
