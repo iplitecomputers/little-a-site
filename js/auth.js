@@ -10,9 +10,9 @@ function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){} try{
    No password is ever stored. */
 function current(){const a=stored();if(a&&(a.expiresAt>Date.now()||a.refreshToken))return a;return null}
 let refreshing=null;
-async function ensureFresh(){
+async function ensureFresh(force){
   const a=stored(); if(!a) return null;
-  if(a.expiresAt>Date.now()) return a;
+  if(!force&&a.expiresAt>Date.now()) return a;
   if(!a.refreshToken) return null;
   if(refreshing) return refreshing;
   refreshing=(async()=>{

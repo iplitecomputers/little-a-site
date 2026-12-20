@@ -290,6 +290,13 @@ function toFields(data) {
 
 async function saveInvite(data) {
     const cfg = window.LI_FIREBASE;
+    // Always refresh the login token first: a stored token older than
+    // 1 hour is expired, Firestore rejects the save, and the host used
+    // to get a long link without the uploaded photo.
+    let auth = window.LI_AUTH && LI_AUTH.ensureFresh ? await LI_AUTH.ensureFresh() : null;
+    if (!auth) throw new Error("Your login expired. Please log in again, then tap Generate — your photo and details are still here.");
+    data.ownerUid = auth.uid || data.ownerUid;
+    data.ownerEmail = auth.email || data.ownerEmail;
 
     for (let attempt = 0; attempt < 4; attempt++) {
         const code = makeCode(data.guest);
@@ -300,12 +307,18 @@ async function saveInvite(data) {
 
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: Object.assign({"Content-Type":"application/json"}, window.LI_AUTH&&LI_AUTH.current()?{Authorization:"Bearer "+LI_AUTH.current().idToken}:{}),
+            headers: {"Content-Type":"application/json", Authorization:"Bearer " + auth.idToken},
             body: JSON.stringify(toFields(data))
         });
 
         if (res.ok) return code;
         if (res.status === 409) continue;      // code already used → try another
+        if ((res.status === 401 || res.status === 403) && attempt === 0) {
+            // Token rejected anyway → force-refresh once and retry.
+            auth = await LI_AUTH.ensureFresh(true);
+            if (auth) { data.ownerUid = auth.uid || data.ownerUid; continue; }
+            throw new Error("Your login expired. Please log in again, then tap Generate — your photo and details are still here.");
+        }
 
         let detail = "";
         try { detail = (await res.json()).error.message; } catch (e) {}
@@ -386,29 +399,33 @@ form.addEventListener("submit", async function (event) {
             noteText.textContent =
                 "Short link ready. Send it to your guest; the details are stored safely online.";
         } catch (error) {
-            // Never leave the host with no link: fall back to the long link
-            // (all details in the URL) and say plainly what happened.
+            // No silent long-link fallback: it drops the uploaded photo.
+            // Show a clear error and keep everything for a retry.
             console.error(error);
-            finalUrl = buildLongUrl();
+            finalUrl = "";
             noteText.textContent =
-                "Your invitation link is ready below (long link). The short-link " +
-                "save did not go through (" + error.message + "), but this link " +
-                "works the same — copy or share it to your guest." +
-                (uploadedPhoto ? " Note: the uploaded photo could not be included in this long link; generate again to retry the short link with the photo." : "");
+                "⚠️ " + error.message +
+                " No link was created yet — do not send a long link. " +
+                "Tap Generate again to get the short link" +
+                (uploadedPhoto ? " with your photo." : ".");
+            alert("⚠️ " + error.message + "\n\nNo link was created yet. Tap Generate again for the short link" + (uploadedPhoto ? " with your photo." : "."));
+            if (/login expired/i.test(error.message)) {
+                const af=document.getElementById("authForm"), au=document.getElementById("authUser"), ac=document.getElementById("authCard");
+                if(af)af.classList.remove("hidden"); if(au)au.classList.add("hidden");
+                if(ac)ac.scrollIntoView({behavior:"smooth"});
+            }
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = originalLabel;
         }
     } else {
-        // Firebase not set up yet → old long link
-        finalUrl = buildLongUrl();
-        noteText.textContent =
-            "Firebase is not set up yet, so this is the long link. Add your Firebase " +
-            "details in js/firebase-config.js to get short links.";
+        finalUrl = "";
+        noteText.textContent = "⚠️ Online saving is not available right now. No link was created yet — please try Generate again in a moment.";
+        alert("⚠️ Online saving is not available right now. No link was created yet — please try Generate again in a moment.");
     }
 
     /* Record premium event expiry (event + 7 days) for this account/device. */
-    if(window.LI_TEMPLATES&&LI_TEMPLATES.byId(chosenDesign)){
+    if(finalUrl&&window.LI_TEMPLATES&&LI_TEMPLATES.byId(chosenDesign)){
         const exp=LI_TEMPLATES.recordEvent(chosenDesign,getValue("dateISO"));
         if(exp)noteText.textContent+=" Premium template valid until "+exp.toLocaleDateString()+" (7 days after your event), unlimited guest links for this event.";
     }
