@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><script>/* Guest links go straight to the envelope */(function(){var q=new URLSearchParams(location.search);if(q.get("i"))location.replace("invite.html"+location.search+location.hash)})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Little Invites | Free E-Invitations by Little A's Creation</title>
 <meta name="description" content="Create a free elegant e-invitation — boy, girl, unisex, or elegant gold & white. Share one link, guests RSVP on Messenger.">
 <link rel="icon" type="image/png" href="https://littleascreation.online/logo.png">
@@ -47,13 +47,6 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(2.2rem,6vw,3.6rem);color
 .hidden{display:none!important}.guest{padding-top:12vh}
 footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
 </style></head><body><main class="wrap">
-<!-- Guest landing: generated invite links land here first -->
-<section id="guestView" class="guest hidden">
-  <p class="script">Little Invites</p><h1>You're invited!</h1>
-  <p class="lead">Someone special made this invitation for you with Little A's Creation. Tap below to open it and RSVP.</p>
-  <a class="btn" id="openInvite" href="invite.html">Open your invitation →</a>
-  <footer>Want your own free e-invitation? <a href="invites.html">Create one here</a></footer>
-</section>
 <!-- Creator landing -->
 <section id="creatorView" class="hidden">
   <p class="script">Little Invites by Little A's Creation</p>
@@ -78,24 +71,12 @@ footer{margin-top:36px;font-size:.9rem}footer a{color:#9d2c5a}
   <p id="loggedIn" class="hidden"></p>
   <footer><a href="index.html">← Back to Little A's Creation souvenirs</a></footer>
 </section>
-<style>.premium-banner{position:relative;overflow:hidden;border-radius:28px;margin:34px auto;max-width:1080px;padding:38px 30px;text-align:center;color:#fff;background:radial-gradient(600px 260px at 50% -60px,#d4af3766,transparent),linear-gradient(135deg,#17102b,#3a2566 55%,#17102b);border:2px solid #d4af37;box-shadow:0 24px 60px #17102b55, inset 0 0 0 6px #ffffff10}
-.premium-banner:before{content:"✦ ✦ ✦";letter-spacing:1.2em;color:#ffe9a8}
-.premium-banner h2{font-family:Georgia,serif;font-size:clamp(1.8rem,5vw,2.7rem);margin:.25em 0;background:linear-gradient(92deg,#ffe9a8,#d4af37 45%,#fff3d6 70%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
-.premium-banner p{color:#f3e8ff;max-width:640px;margin:0 auto 20px}
-.premium-banner .cta{display:inline-block;background:linear-gradient(92deg,#8a6508,#d4af37 50%,#ffe9a8);color:#2a1c00;font-weight:900;padding:16px 34px;border-radius:99px;text-decoration:none;box-shadow:0 12px 30px #d4af3766;transition:transform .2s}
-.premium-banner .cta:hover{transform:translateY(-3px) scale(1.02)}
-.premium-banner .thumbs{display:flex;gap:10px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
-.premium-banner .thumbs img{width:118px;height:74px;object-fit:cover;border-radius:14px;border:2px solid #d4af37aa;box-shadow:0 10px 24px #0008}</style>
-<section class="premium-banner"><div style="font-size:2.4rem">👑</div><h2>Premium Invitation Templates</h2>
-<p>20 exclusive hero, princess, safari, space &amp; elegant-gold designs with original artwork — preview the actual card first. <strong>₱499 each</strong>, custom design in 24 hours for <strong>₱699</strong>.</p>
-<div class="thumbs"><img src="assets/premium/boy-web-hero.svg" alt="Web Hero premium template"><img src="assets/premium/girl-unicorn.svg" alt="Unicorn premium template"><img src="assets/premium/uni-space.svg" alt="Outer Space premium template"><img src="assets/premium/gold-royal.svg" alt="Royal Gold premium template"></div>
-<p style="margin-top:20px"><a class="cta" href="templates.html">👑 View Premium Templates →</a></p></section></main>
+</main>
 <script src="js/firebase-config.js?v=20261219b"></script><script src="js/auth.js?v=20261219b"></script>
 <script>
 const q=new URLSearchParams(location.search), code=q.get("i"), design=["boy","girl","unisex","gold"].includes(q.get("design"))?q.get("design"):null;
 if(code){
-  document.getElementById("guestView").classList.remove("hidden");
-  document.getElementById("openInvite").href="invite.html?i="+encodeURIComponent(code)+(design?"&design="+design:""); // no design param: invite uses the design stored in the doc
+  location.replace("invite.html"+location.search+location.hash);
 }else{
   document.getElementById("creatorView").classList.remove("hidden");
   const me=window.LI_AUTH&&LI_AUTH.current();

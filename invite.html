@@ -31,11 +31,11 @@ body[data-design=girl]{--main:#d95d93;--dark:#a83a6b;--soft:#fff0f6;--accent:#e8
 body[data-design=gold]{--main:#b8860b;--dark:#8a6d1f;--soft:#f7ecd2;--accent:#c9a227;--display:'Cormorant Garamond',serif;--script:'Great Vibes',cursive;background:linear-gradient(180deg,#ffffff,#fdf8ec)}
 body[data-design=unisex]{--main:#6d8563;--dark:#46543f;--soft:#eef2e6;--accent:#a98f4e;--display:'Cormorant Garamond',serif;--script:'Cormorant Garamond',serif;background:linear-gradient(180deg,#fbf7ec,#f1f4e9)}
 /* gate */
-#gate{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .7s,visibility .7s}
+#gate{opacity:0;visibility:hidden;position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .7s,visibility .7s}
 body[data-design=girl] #gate{background:radial-gradient(circle at 15% 15%,#ffd6e8,transparent 40%),radial-gradient(circle at 85% 85%,#ffe3ee,transparent 40%),#fff7fa}
 body[data-design=unisex] #gate{background:radial-gradient(ellipse at 15% 0,#dfe8d4,transparent 50%),#fbf7ec}
 body[data-design=gold] #gate{background:radial-gradient(circle at 50% 0,#f7ecd2,transparent 55%),radial-gradient(circle at 85% 90%,#f3e3ba,transparent 40%),#ffffff}
-#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+body.ready #gate{opacity:1;visibility:visible}#gate.gone{opacity:0!important;visibility:hidden!important;pointer-events:none}
 .gate-kicker{font-family:var(--script);font-size:clamp(2rem,8vw,3rem);color:var(--dark);margin:0}
 body[data-design=boy] .gate-kicker{font-style:italic}
 .envelope{width:min(340px,82vw);aspect-ratio:1.55;position:relative;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18))}
@@ -187,6 +187,11 @@ body[data-premium] #musicBtn{background:var(--main);border:2px solid var(--accen
 body[data-premium] #dress{color:var(--head)!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
+/* premium/custom marketing: bottom of FREE cards only */
+#freeMarketing{margin:34px auto 10px;max-width:560px;padding:28px 22px;text-align:center;color:#fff;background:radial-gradient(420px 180px at 50% -40px,#d4af3766,transparent),linear-gradient(135deg,#17102b,#3a2566 55%,#17102b);border:2px solid #d4af37;border-radius:26px;box-shadow:0 18px 44px #17102b44}
+#freeMarketing h2{font-family:Georgia,serif;margin:.2em 0;color:#ffe9a8}
+#freeMarketing p{color:#f3e8ff;line-height:1.6}
+#freeMarketing .cta{display:inline-block;background:linear-gradient(92deg,#8a6508,#d4af37 50%,#ffe9a8);color:#2a1c00;font-weight:900;padding:14px 28px;border-radius:99px;text-decoration:none}
 /* premium invitation ended (event + 7 days) */
 #ended{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#fffaf4,#ffeef5);text-align:center}
 #ended.hidden{display:none}
@@ -269,6 +274,7 @@ body[data-premium] #dress{color:var(--head)!important}
   </section>
   <footer>Made with care by <b>Little Invites</b> · Powered by Little A's Creation<br><a href="invites.html">Create your free invitation</a></footer>
 <p id="musicCredit" class="hidden" style="text-align:center;font-size:.78rem;opacity:.75;margin:6px 16px 22px"></p>
+<section id="freeMarketing" class="hidden"><div style="font-size:2rem">👑</div><h2>Premium Invitation Templates</h2><p>20 exclusive hero, princess, safari, space &amp; elegant-gold designs — <strong>₱499 each</strong>. Want your own theme? Custom design in 24 hours for <strong>₱699</strong>.</p><p><a class="cta" href="templates.html">👑 View Premium &amp; Custom →</a></p></section>
 </main>
 <script src="js/firebase-config.js?v=20261219b"></script><script src="js/templates.js?v=20261220"></script>
 <script>
@@ -357,7 +363,7 @@ const picker=document.getElementById('picker');
 const isGeneratedLink=q.has('i')||q.has('guest')||q.has('celebrant')||q.has('title')||q.get('preview')==='local'||isSamplePreview;
 if(!isGeneratedLink)picker.style.display='';
 picker.innerHTML=['boy','girl','unisex','gold'].map(x=>`<button data-d="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('');
-picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;const keep={subtitle:D.subtitle,gifts:D.gifts,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
+picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.dataset.d;D.design=design;const keep={subtitle:D.subtitle,gifts:D.gifts,celebrant:D.celebrant};D={...D,...SAMPLES[design],...keep};applyDesign();render();const u=new URL(location);u.searchParams.set('design',design);history.replaceState({},'',u)};
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 let target=null;
@@ -382,8 +388,17 @@ function updateMusicCredit(){
   el.classList.remove('hidden');}
  else{el.innerHTML='';el.classList.add('hidden');}
 }
+const FREE_DESIGNS=['boy','girl','unisex','gold'];
+function updateMarketing(){
+ const el=document.getElementById('freeMarketing');if(!el)return;
+ const raw=String(D.design||q.get('premium')||q.get('design')||'').trim();
+ const isFree=!premium&&!isSamplePreview&&(raw===''||FREE_DESIGNS.includes(raw));
+ el.classList.toggle('hidden',!isFree);
+}
+let gateRevealed=false;
+function revealGate(){if(gateRevealed)return;gateRevealed=true;document.body.classList.add('ready');}
 function render(){
- updateMusicCredit();
+ updateMusicCredit();updateMarketing();
  const s=SAMPLES[design];
  document.getElementById('heroKicker').textContent=kickerFor();
  document.getElementById('celebrant').textContent=D.celebrant||D.title||s.celebrant;
@@ -448,7 +463,8 @@ if(q.get('preview')==='local'){try{const draft=JSON.parse(localStorage.getItem('
 }catch(e){}}
 applyDesign();render();
 const code=(q.get('i')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-if(code&&!isSamplePreview&&window.LI_FIREBASE){
+if(!(code&&!isSamplePreview&&window.LI_FIREBASE))revealGate();
+else{setTimeout(revealGate,5000);
  fetch(`https://firestore.googleapis.com/v1/projects/${LI_FIREBASE.projectId}/databases/(default)/documents/invites/${code}?key=${LI_FIREBASE.apiKey}`)
  .then(r=>r.ok?r.json():Promise.reject()).then(doc=>{const f=doc.fields||{};
   Object.keys(f).forEach(k=>{if(f[k].stringValue!==undefined)D[k]=f[k].stringValue});
@@ -465,8 +481,8 @@ if(code&&!isSamplePreview&&window.LI_FIREBASE){
     document.title='Little Invites | This invitation has ended';
     return;
    }}
-  applyDesign();render();
- }).catch(()=>{});
+  applyDesign();render();revealGate();
+ }).catch(()=>{revealGate()});
 }
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
@@ -519,7 +535,7 @@ if(isSamplePreview){
  ['rsvpYes','rsvpNo'].forEach(id=>{const b=document.getElementById(id);b.disabled=true;b.title='Sample only — unlock to use';});
  document.getElementById('rsvpYes').textContent='💬 RSVP on Messenger (sample)';
  const f=document.querySelector('footer');
- if(f)f.innerHTML='👑 This is a <b>sample preview</b> of a premium design.<br><a href="templates.html">Unlock this design for ₱499 →</a> · <a href="invites.html">Free designs</a>';
+ if(f)f.innerHTML='👑 This is a <b>sample preview</b> of a premium design.';
 }else{
  document.getElementById('rsvpYes').onclick=()=>rsvp(true);
  document.getElementById('rsvpNo').onclick=()=>rsvp(false);

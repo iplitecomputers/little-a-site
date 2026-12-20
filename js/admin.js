@@ -258,7 +258,7 @@ function makeCode(guestName) {
 
 function indexUrl() {
     // index.html sits next to admin.html (Live Server + GitHub Pages)
-    return new URL("invites.html", window.location.href); // generated links land on the landing page first
+    return new URL("invite.html", window.location.href); // generated guest links go straight to the envelope
 }
 
 function showStatus(text) {
@@ -381,7 +381,7 @@ form.addEventListener("submit", async function (event) {
         try {
             const code = await saveInvite(data);
             const url = indexUrl();
-            url.searchParams.set("i", code); // short link only: invites.html?i=<code> (design is stored in the doc)
+            url.searchParams.set("i", code); // short link only: invite.html?i=<code> (design is stored in the doc)
             finalUrl = url.toString();
             noteText.textContent =
                 "Short link ready. Send it to your guest; the details are stored safely online.";
