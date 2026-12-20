@@ -31,6 +31,10 @@ body[data-design=girl]{--main:#d95d93;--dark:#a83a6b;--soft:#fff0f6;--accent:#e8
 body[data-design=gold]{--main:#b8860b;--dark:#8a6d1f;--soft:#f7ecd2;--accent:#c9a227;--display:'Cormorant Garamond',serif;--script:'Great Vibes',cursive;background:linear-gradient(180deg,#ffffff,#fdf8ec)}
 body[data-design=unisex]{--main:#6d8563;--dark:#46543f;--soft:#eef2e6;--accent:#a98f4e;--display:'Cormorant Garamond',serif;--script:'Cormorant Garamond',serif;background:linear-gradient(180deg,#fbf7ec,#f1f4e9)}
 /* gate */
+/* neutral veil: nothing of any design shows until exact invite applied */
+#veil{position:fixed;inset:0;z-index:80;background:#fffaf4;display:grid;place-items:center;color:#8a6d1f;font-family:Nunito,sans-serif;font-weight:800;letter-spacing:.08em;transition:opacity .35s,visibility .35s}
+body.ready #veil{opacity:0;visibility:hidden;pointer-events:none}
+body:not(.ready) main,body:not(.ready) #picker,body:not(.ready) #previewBanner,body:not(.ready) #watermark,body:not(.ready) #musicBtn{visibility:hidden!important}
 #gate{opacity:0;visibility:hidden;position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .7s,visibility .7s}
 body[data-design=girl] #gate{background:radial-gradient(circle at 15% 15%,#ffd6e8,transparent 40%),radial-gradient(circle at 85% 85%,#ffe3ee,transparent 40%),#fff7fa}
 body[data-design=unisex] #gate{background:radial-gradient(ellipse at 15% 0,#dfe8d4,transparent 50%),#fbf7ec}
@@ -201,7 +205,7 @@ body[data-premium] #dress{color:var(--head)!important}
 #ended .cta{display:block;margin:12px auto 0;max-width:340px;background:linear-gradient(92deg,#8a6508,#d4af37);color:#fff;font-weight:900;text-decoration:none;padding:14px 20px;border-radius:99px}
 #ended .cta.ghost{background:#fff;color:#8a6d1f;border:2px solid #d4af37}
 </style></head>
-<body class="locked">
+<body class="locked"><div id="veil" aria-hidden="true">💌</div>
 <div id="previewBanner" class="hidden">👑 PREVIEW ONLY — sample details. Unlock to use your own details.<a href="templates.html">Unlock ₱499 →</a></div>
 <div id="watermark" class="hidden" aria-hidden="true"></div>
 <div id="ended" class="hidden"><div class="box">
