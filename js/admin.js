@@ -22,13 +22,27 @@ const PARAM_NAMES = {
     phone:   "messenger"
 };
 
-// Free music presets (direct .mp3 URLs). "No music" is stored as "none"
-// so the invitation stays silent instead of playing the built-in chime.
+// Free music presets hosted on this site (assets/music/<name>.b64, decoded
+// by invite.html) because the source site blocks hotlinking. "No music" is
+// stored as "none" so the invitation stays silent instead of the chime.
 const MUSIC_PRESETS = {
-    wedding:     "https://www.free-stock-music.com/music/alex-productions/mp3/alex-productions-wedding.mp3",
-    birthday:    "https://www.free-stock-music.com/music/liqwyd/mp3/liqwyd-birthday.mp3",
-    christening: "https://www.free-stock-music.com/music/shane-ivers/mp3/shane-ivers-dawns-break.mp3",
-    happy:       "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-happy.mp3"
+    wedding: "assets/music/wedding.mp3",
+    romantic: "assets/music/romantic.mp3",
+    birthday: "assets/music/birthday.mp3",
+    kids: "assets/music/kids.mp3",
+    christening: "assets/music/christening.mp3",
+    lullaby: "assets/music/lullaby.mp3",
+    happy: "assets/music/happy.mp3",
+    elegant: "assets/music/elegant.mp3",
+    acoustic: "assets/music/acoustic.mp3",
+    dreamy: "assets/music/dreamy.mp3"
+};
+// Older invitations saved the source-site URL; map them to the hosted copy.
+const MUSIC_LEGACY = {
+    "https://www.free-stock-music.com/music/alex-productions/mp3/alex-productions-wedding.mp3": "wedding",
+    "https://www.free-stock-music.com/music/liqwyd/mp3/liqwyd-birthday.mp3": "birthday",
+    "https://www.free-stock-music.com/music/shane-ivers/mp3/shane-ivers-dawns-break.mp3": "christening",
+    "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-happy.mp3": "happy"
 };
 
 const form         = document.getElementById("inviteForm");
@@ -207,6 +221,7 @@ function getValue(id) {
     }
     const value = field.value.trim();
     if (id === "phone") return normalizeMessenger(value);
+    if (id === "music" && Object.values(MUSIC_PRESETS).includes(value)) return value;
     if (["photo","music","map"].includes(id) && value && !/^https?:\/\//i.test(value))
         return "https://" + value;
     return value;
@@ -483,7 +498,7 @@ function wireMusicPicker() {
     const field = document.getElementById("music");
     const hint = document.getElementById("musicHint");
     if (!sel || !field) return;
-    const presetFor = url => Object.keys(MUSIC_PRESETS).find(k => MUSIC_PRESETS[k] === url) || null;
+    const presetFor = url => Object.keys(MUSIC_PRESETS).find(k => MUSIC_PRESETS[k] === url) || MUSIC_LEGACY[url] || null;
     function showHint() {
         if (!hint) return;
         hint.textContent =
