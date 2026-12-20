@@ -268,6 +268,7 @@ body[data-premium] #dress{color:var(--head)!important}
     <button class="btn ghost" id="rsvpNo">Sorry, can't attend</button>
   </section>
   <footer>Made with care by <b>Little Invites</b> · Powered by Little A's Creation<br><a href="invites.html">Create your free invitation</a></footer>
+<p id="musicCredit" class="hidden" style="text-align:center;font-size:.78rem;opacity:.75;margin:6px 16px 22px"></p>
 </main>
 <script src="js/firebase-config.js?v=20261219b"></script><script src="js/templates.js?v=20261220"></script>
 <script>
@@ -360,7 +361,21 @@ picker.onclick=e=>{const b=e.target.closest('button');if(!b)return;design=b.data
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function lines(id,text){document.getElementById(id).innerHTML=String(text||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 let target=null;
+/* Small credit footer only for the built-in free-music presets. */
+const MUSIC_CREDITS={
+ 'https://www.free-stock-music.com/music/alex-productions/mp3/alex-productions-wedding.mp3':'“Wedding” by Alex-Productions',
+ 'https://www.free-stock-music.com/music/liqwyd/mp3/liqwyd-birthday.mp3':'“Birthday” by LiQWYD',
+ 'https://www.free-stock-music.com/music/shane-ivers/mp3/shane-ivers-dawns-break.mp3':'“Dawn’s Break” by Shane Ivers',
+ 'https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-happy.mp3':'“Happy” by Alexander Nakarada'};
+function updateMusicCredit(){
+ const el=document.getElementById('musicCredit');if(!el)return;
+ const credit=MUSIC_CREDITS[String(D.music||'').trim()];
+ if(credit){el.innerHTML='♪ Music: '+esc(credit)+' · Source: <a href="https://www.free-stock-music.com" target="_blank" rel="noopener">free-stock-music.com</a>';
+  el.classList.remove('hidden');}
+ else{el.innerHTML='';el.classList.add('hidden');}
+}
 function render(){
+ updateMusicCredit();
  const s=SAMPLES[design];
  document.getElementById('heroKicker').textContent=kickerFor();
  document.getElementById('celebrant').textContent=D.celebrant||D.title||s.celebrant;
@@ -458,7 +473,9 @@ function chime(){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
   o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.4);timer=setTimeout(play,650)};
  play()}
 function toggleMusic(force){
- const btn=document.getElementById('musicBtn');btn.classList.remove('hidden');
+ const btn=document.getElementById('musicBtn');
+ if(String(D.music||'').trim()==='none'){playing=false;btn.classList.add('hidden');return;}
+ btn.classList.remove('hidden');
  playing=force!==undefined?force:!playing;btn.classList.toggle('spin',playing);btn.textContent=playing?'♪':'✕';
  if(D.music&&/^https?:\/\//.test(D.music)){audio=audio||new Audio(D.music);audio.loop=true;playing?audio.play().catch(()=>{}):audio.pause()}
  else if(playing)chime();else clearTimeout(timer);

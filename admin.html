@@ -163,7 +163,32 @@
 </div>
 </div>
 <label class="full-width">…or paste a photo link instead (optional, https)<input id="photo" type="text" inputmode="url" placeholder="https://.../photo.jpg"><span class="field-hint">Only if you did not upload. A Facebook photo link may not embed; use a direct hosted image URL.</span></label>
-<label class="full-width">Music link (optional, https mp3)<input id="music" type="text" inputmode="url" placeholder="https://.../music.mp3"><span class="field-hint">Leave blank for the built-in gentle chime music.</span></label>
+<div class="full-width">
+<label>Invitation music (free)
+<select id="musicPreset">
+<option value="none">No music</option>
+<option value="wedding">Wedding Piano</option>
+<option value="birthday">Birthday Happy</option>
+<option value="christening">Christening Gentle Piano</option>
+<option value="happy">Happy Celebration</option>
+<option value="custom">Custom MP3 URL</option>
+</select>
+<span class="field-hint">Pick a free music track — it plays when your guest taps Enter. Or choose Custom MP3 URL and paste your own direct .mp3 link below.</span></label>
+<label style="display:block;margin-top:8px">Music link (direct https .mp3)<input id="music" type="text" inputmode="url" placeholder="https://.../music.mp3"><span class="field-hint" id="musicHint">No music selected — the invitation will be silent.</span></label>
+<details style="margin-top:6px">
+<summary style="cursor:pointer;font-weight:700;font-size:.92rem;padding:4px 0">Where to get free music for your invitation</summary>
+<span class="field-hint" style="display:block;margin-top:6px">
+🎵 <strong>Easiest:</strong> pick Wedding Piano, Birthday Happy, Christening Gentle Piano, or Happy Celebration above — no link needed.<br>
+🔎 <strong>More free choices:</strong> <a href="https://www.free-stock-music.com" target="_blank" rel="noopener">Free Stock Music</a> and <a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay Music</a>. Search <strong>wedding</strong>, <strong>birthday</strong>, <strong>piano</strong>, or <strong>christening</strong>.<br>
+🔗 Open a track you like, copy its <strong>direct MP3 link</strong> (it must end in <strong>.mp3</strong>), choose <strong>Custom MP3 URL</strong> above, and paste the link.<br>
+🚫 Do <strong>not</strong> paste a page link ending in <strong>.html</strong>, or a YouTube / Spotify link — those will not play.<br>
+Example — page link (won't play):<br>
+<code>free-stock-music.com/friendzoned-antidepresseur.html</code><br>
+Direct MP3 link (plays):<br>
+<code>free-stock-music.com/music/friendzoned/mp3/friendzoned-antidepresseur.mp3</code><br>
+Note: it is not enough to just change .html to .mp3 — copy the full direct MP3 link from the track page. Please use only music you have the right to use, and check if the site asks you to credit the artist.</span>
+</details>
+</div>
 <label class="full-width christening-only">Godfathers / Ninong (one per line)<textarea id="ninong" rows="4" placeholder="Name One&#10;Name Two"></textarea></label>
 <label class="full-width christening-only">Godmothers / Ninang (one per line)<textarea id="ninang" rows="4" placeholder="Name One&#10;Name Two"></textarea></label>
 <label class="full-width">Dress code<textarea id="dress" rows="2" maxlength="240" placeholder="e.g. Comfortable clothes; blue &amp; checkered accents welcome"></textarea></label>
@@ -252,7 +277,7 @@
     <script src="js/firebase-config.js?v=20261219b"></script>
     <script src="js/auth.js?v=20261219b"></script>
     <script src="js/templates.js?v=20261220"></script>
-<script src="js/admin.js?v=20261219b"></script>
+<script src="js/admin.js?v=20261220-music"></script>
 
 </body>
 

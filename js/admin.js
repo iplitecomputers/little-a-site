@@ -22,6 +22,15 @@ const PARAM_NAMES = {
     phone:   "messenger"
 };
 
+// Free music presets (direct .mp3 URLs). "No music" is stored as "none"
+// so the invitation stays silent instead of playing the built-in chime.
+const MUSIC_PRESETS = {
+    wedding:     "https://www.free-stock-music.com/music/alex-productions/mp3/alex-productions-wedding.mp3",
+    birthday:    "https://www.free-stock-music.com/music/liqwyd/mp3/liqwyd-birthday.mp3",
+    christening: "https://www.free-stock-music.com/music/shane-ivers/mp3/shane-ivers-dawns-break.mp3",
+    happy:       "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-happy.mp3"
+};
+
 const form         = document.getElementById("inviteForm");
 const generatedBox = document.getElementById("generated");
 const urlInput     = document.getElementById("generatedUrl");
@@ -192,6 +201,10 @@ function getValue(id) {
     if ((id === "receptionVenue" || id === "receptionTime") && !o.reception) return "";
     const field = document.getElementById(id);
     if (!field) return "";
+    if (id === "music") {
+        const preset = document.getElementById("musicPreset");
+        if (preset && preset.value === "none") return "none";
+    }
     const value = field.value.trim();
     if (id === "phone") return normalizeMessenger(value);
     if (["photo","music","map"].includes(id) && value && !/^https?:\/\//i.test(value))
@@ -464,6 +477,49 @@ if (shareButton) shareButton.addEventListener("click", async function () {
 
 urlInput.addEventListener("focus", function () { urlInput.select(); });
 
+// ---------- free music picker ----------
+function wireMusicPicker() {
+    const sel = document.getElementById("musicPreset");
+    const field = document.getElementById("music");
+    const hint = document.getElementById("musicHint");
+    if (!sel || !field) return;
+    const presetFor = url => Object.keys(MUSIC_PRESETS).find(k => MUSIC_PRESETS[k] === url) || null;
+    function showHint() {
+        if (!hint) return;
+        hint.textContent =
+            sel.value === "none" ? "No music selected — the invitation will be silent." :
+            sel.value === "custom" ? "Paste a direct .mp3 link (not a .html page, YouTube, or Spotify link)." :
+            "Free music selected ✓ — it plays when your guest taps Enter.";
+    }
+    // Load an existing saved music value (URL param first, then the last
+    // local preview draft) and select the matching preset, else Custom.
+    try {
+        const fromUrl = new URLSearchParams(location.search).get("music");
+        let saved = fromUrl || "";
+        if (!saved) {
+            const draft = JSON.parse(localStorage.getItem("li_preview_draft") || "{}");
+            if (draft.music) saved = draft.music;
+        }
+        if (saved && saved !== "none" && !field.value) field.value = saved;
+    } catch(e) {}
+    function syncFromField() {
+        const v = field.value.trim();
+        sel.value = !v || v === "none" ? "none" : (presetFor(v) || "custom");
+        showHint();
+    }
+    sel.addEventListener("change", () => {
+        if (sel.value === "none") field.value = "";
+        else if (MUSIC_PRESETS[sel.value]) field.value = MUSIC_PRESETS[sel.value];
+        else if (sel.value === "custom") {
+            if (presetFor(field.value.trim()) || field.value.trim() === "none") field.value = "";
+            field.focus();
+        }
+        showHint();
+    });
+    field.addEventListener("input", syncFromField);
+    syncFromField();
+}
+
 // ---------- occasion + photo wiring ----------
 (function(){
   const q = new URLSearchParams(location.search), occ = q.get("occasion");
@@ -474,6 +530,7 @@ urlInput.addEventListener("focus", function () { urlInput.select(); });
   if (dsel) dsel.addEventListener("change", () => dsel.dataset.touched = "1");
   applyOccasion();
   wirePhotoUpload();
+  wireMusicPicker();
 })();
 
 // ---------- auth gate + design preselect ----------
