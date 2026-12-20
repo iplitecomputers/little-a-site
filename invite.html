@@ -197,14 +197,14 @@ body[data-premium] #dress{color:var(--head)!important}
 #ended .cta.ghost{background:#fff;color:#8a6d1f;border:2px solid #d4af37}
 </style></head>
 <body class="locked">
-<div id="previewBanner" class="hidden">👑 PREVIEW ONLY — sample details. Unlock to use your own details.<a href="templates.html">Unlock ₱299 →</a></div>
+<div id="previewBanner" class="hidden">👑 PREVIEW ONLY — sample details. Unlock to use your own details.<a href="templates.html">Unlock ₱499 →</a></div>
 <div id="watermark" class="hidden" aria-hidden="true"></div>
 <div id="ended" class="hidden"><div class="box">
 <div style="font-size:2.6rem">💌</div>
 <h1>This invitation has ended</h1>
 <p>Thank you for celebrating with us! 🎉<br>Planning your own party, christening or wedding?</p>
 <a class="cta" href="invites.html">Create your own e-invitation →</a>
-<a class="cta" href="templates.html">👑 Premium templates ₱299</a>
+<a class="cta" href="templates.html">👑 Premium templates ₱499</a>
 <a class="cta ghost" href="index.html">Shop souvenirs &amp; giveaways</a>
 <p style="font-size:.85rem">Powered by <b>Little A's Creation</b>, Iloilo City</p>
 </div></div>
@@ -269,7 +269,7 @@ body[data-premium] #dress{color:var(--head)!important}
   </section>
   <footer>Made with care by <b>Little Invites</b> · Powered by Little A's Creation<br><a href="invites.html">Create your free invitation</a></footer>
 </main>
-<script src="js/firebase-config.js?v=20261219b"></script><script src="js/templates.js?v=20261219b"></script>
+<script src="js/firebase-config.js?v=20261219b"></script><script src="js/templates.js?v=20261220"></script>
 <script>
 const q=new URLSearchParams(location.search);
 /* Premium sample preview: invite.html?premium=<templateId>&preview=sample
@@ -483,7 +483,7 @@ if(isSamplePreview){
  ['rsvpYes','rsvpNo'].forEach(id=>{const b=document.getElementById(id);b.disabled=true;b.title='Sample only — unlock to use';});
  document.getElementById('rsvpYes').textContent='💬 RSVP on Messenger (sample)';
  const f=document.querySelector('footer');
- if(f)f.innerHTML='👑 This is a <b>sample preview</b> of a premium design.<br><a href="templates.html">Unlock this design for ₱299 →</a> · <a href="invites.html">Free designs</a>';
+ if(f)f.innerHTML='👑 This is a <b>sample preview</b> of a premium design.<br><a href="templates.html">Unlock this design for ₱499 →</a> · <a href="invites.html">Free designs</a>';
 }else{
  document.getElementById('rsvpYes').onclick=()=>rsvp(true);
  document.getElementById('rsvpNo').onclick=()=>rsvp(false);

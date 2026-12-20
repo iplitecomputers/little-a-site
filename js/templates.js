@@ -1,7 +1,7 @@
 
 // Little A's Creation — paid locked invitation templates (original, inspired-by themes; no copyrighted art/names/logos)
 (function(){
-const PRICE=299, CUSTOM_PRICE=499;
+const PRICE=499, CUSTOM_PRICE=699;
 const T=[
  // Boy — superhero / adventure inspired
  {id:'boy-web-hero',cat:'boy',name:'Web Hero City',icon:'🕸️',main:'#c62828',dark:'#7f1010',accent:'#1565c0',soft:'#e3f2fd',kicker:'Swing into the celebration',desc:'Red & blue city-hero webs',bg1:"#8e0e0e",bg2:"#101d5c",ink:"#ffffff",card:"#ffffff",cardink:"#263238",namecolor:"#ffffff",head:"#ffd9d9",venue:"#b71c1c",display:"'Bangers',cursive",script:"'Bangers',cursive",headfont:"'Bangers',cursive",pattern:"web",divider:"🕸️",dress:"Wear red & blue hero colors — webs welcome!",count:"SWING INTO THE COUNTDOWN",see:"See you in the city, hero!"},

@@ -157,7 +157,7 @@ th{background:var(--blush);color:var(--plum)}
 </main>
 <script src="js/firebase-config.js?v=20261219d"></script>
 <script src="js/auth.js?v=20261219d"></script>
-<script src="js/templates.js?v=20261219d"></script>
+<script src="js/templates.js?v=20261220"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ADMINS=['iplitecomputers@gmail.com','littleascreation.iloilo@gmail.com'];
@@ -264,10 +264,10 @@ async function load(){
     listAll('templates').catch(()=>[])]);
   TX=[
    ...pays.map(r=>({date:r.createdAt||'',type:'Premium template',item:r.templateName||r.templateId||'',
-     occasion:'',customer:r.ownerEmail||r.sender||'',amount:r.amount||'299',refNo:r.refNo||'',status:r.status||'',id:r.id})),
+     occasion:'',customer:r.ownerEmail||r.sender||'',amount:r.amount||'499',refNo:r.refNo||'',status:r.status||'',id:r.id})),
    ...cus.map(r=>({date:r.createdAt||'',type:'Custom design',item:r.theme||'',
      occasion:r.occasion||'',customer:(r.ownerEmail||'')+(r.messenger?' · '+r.messenger:''),
-     amount:r.amount||'499',refNo:r.refNo||'',status:r.status||'',id:r.id}))
+     amount:r.amount||'699',refNo:r.refNo||'',status:r.status||'',id:r.id}))
   ].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   TX.forEach(r=>r.dateLabel=r.date?new Date(r.date).toLocaleString():'-');
   const approved=TX.filter(r=>r.status==='approved'||r.status==='delivered');
