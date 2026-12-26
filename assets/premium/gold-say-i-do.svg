@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Original Say I Do Botanical wedding invitation artwork">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#e7e0cd"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="500" fill="url(#g)"/>
+<rect width="800" height="500" fill="url(#glow)"/>
+<g fill="none" stroke="#7d8c6f" stroke-width="5" stroke-linecap="round" opacity=".85">
+<path d="M70 470 C90 360 70 300 40 220"/><path d="M730 30 C710 140 730 200 760 280"/>
+</g>
+<g fill="#7d8c6f" opacity=".8">
+<ellipse cx="62" cy="380" rx="16" ry="42" transform="rotate(-28 62 380)"/>
+<ellipse cx="88" cy="320" rx="14" ry="38" transform="rotate(24 88 320)"/>
+<ellipse cx="58" cy="262" rx="13" ry="34" transform="rotate(-24 58 262)"/>
+<ellipse cx="738" cy="120" rx="16" ry="42" transform="rotate(28 738 120)"/>
+<ellipse cx="712" cy="180" rx="14" ry="38" transform="rotate(-24 712 180)"/>
+<ellipse cx="742" cy="238" rx="13" ry="34" transform="rotate(24 742 238)"/>
+</g>
+<g fill="#e8c2c2" opacity=".9">
+<circle cx="118" cy="428" r="17"/><circle cx="146" cy="446" r="12"/><circle cx="682" cy="72" r="17"/><circle cx="654" cy="54" r="12"/>
+</g>
+<circle cx="365" cy="245" r="92" fill="none" stroke="#c9a86a" stroke-width="13"/>
+<circle cx="450" cy="245" r="92" fill="none" stroke="#a98a4f" stroke-width="13"/>
+<path d="M450 128 L478 164 L450 196 L422 164 Z" fill="#ffffff" stroke="#c9a86a" stroke-width="5" stroke-linejoin="round"/>
+<text x="400" y="415" text-anchor="middle" font-family="Georgia,serif" font-size="34" letter-spacing="6" fill="#5f7052">SAY I DO</text>
+</svg>
